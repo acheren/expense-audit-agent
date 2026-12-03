@@ -1,0 +1,62 @@
+{
+  "policy_version": "policy-v0.1",
+  "frozen": true,
+  "fictional": true,
+  "company": "Lumen Grove Pte. Ltd.",
+  "effective_date": "2026-01-01",
+  "base_currency": "SGD",
+  "source_document": "policy/policy-v0.1.md",
+  "fixed_fx_schedule": {
+    "fictional": true,
+    "note": "Fixed reference rates for deterministic evaluation only; NOT live FX rates.",
+    "units_per_sgd": {
+      "SGD": 1.0,
+      "IDR": 12000.0,
+      "MYR": 3.3,
+      "THB": 25.5,
+      "USD": 0.74
+    }
+  },
+  "thresholds_sgd": {
+    "single_meal_cap_sgd": 25.0,
+    "daily_meals_cap_sgd": 60.0,
+    "client_entertainment_cap_sgd": 120.0,
+    "office_supplies_cap_sgd": 50.0,
+    "local_transport_cap_sgd": 45.0,
+    "airport_transfer_cap_sgd": 70.0,
+    "high_value_review_sgd": 150.0,
+    "submission_window_days": 30
+  },
+  "clauses": [
+    {"id": "LG-EXP-1.1", "section": "1", "title": "Scope and Employee Eligibility", "check_mode": "deterministic", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-1.2", "section": "1", "title": "Advisory Automation and Human Decision Authority", "check_mode": "governance", "default_outcome": "GOVERNANCE"},
+    {"id": "LG-EXP-1.3", "section": "1", "title": "Policy Versioning and Mandatory Citation", "check_mode": "deterministic", "default_outcome": "RECOMMEND_REVIEW"},
+    {"id": "LG-EXP-2.1", "section": "2", "title": "Eligible Expense Categories", "check_mode": "deterministic", "default_outcome": "RECOMMEND_REVIEW"},
+    {"id": "LG-EXP-2.2", "section": "2", "title": "Prohibited Items: Alcohol and Tobacco", "check_mode": "hybrid", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-2.3", "section": "2", "title": "Prohibited Items: Personal and Non-Business Purchases", "check_mode": "hybrid", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-2.4", "section": "2", "title": "Declared Category vs. Receipt Consistency", "check_mode": "llm_assisted", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-3.1", "section": "3", "title": "Single-Meal Cap (Self / Internal Staff)", "check_mode": "deterministic", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-3.2", "section": "3", "title": "Daily Meals Aggregate Cap (Self / Internal Staff)", "check_mode": "deterministic", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-3.3", "section": "3", "title": "Client Entertainment Cap and Justification Exception", "check_mode": "hybrid", "default_outcome": "RECOMMEND_REVIEW"},
+    {"id": "LG-EXP-3.4", "section": "3", "title": "Office Supplies Per-Receipt Cap", "check_mode": "deterministic", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-3.5", "section": "3", "title": "Local Transport Per-Trip Cap", "check_mode": "deterministic", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-3.6", "section": "3", "title": "High-Value Secondary Review Threshold", "check_mode": "deterministic", "default_outcome": "RECOMMEND_REVIEW"},
+    {"id": "LG-EXP-4.1", "section": "4", "title": "30-Day Submission Window", "check_mode": "deterministic", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-4.2", "section": "4", "title": "Future-Dated and Out-of-Employment Receipts", "check_mode": "deterministic", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-4.3", "section": "4", "title": "Weekend Expense Business-Context Verification", "check_mode": "hybrid", "default_outcome": "RECOMMEND_REVIEW"},
+    {"id": "LG-EXP-5.1", "section": "5", "title": "Same-Employee Duplicate Claim Detection", "check_mode": "deterministic", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-5.2", "section": "5", "title": "Cross-Employee Shared Receipt Detection", "check_mode": "deterministic", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-6.1", "section": "6", "title": "Receipt Line-Item and Total Reconciliation", "check_mode": "deterministic", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-6.2", "section": "6", "title": "Claimed Amount vs. Receipt Total Reconciliation", "check_mode": "deterministic", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-7.1", "section": "7", "title": "Mandatory Receipt Fields", "check_mode": "deterministic", "default_outcome": "RECOMMEND_REVIEW"},
+    {"id": "LG-EXP-7.2", "section": "7", "title": "Receipt Legibility and Low-Confidence Extraction", "check_mode": "hybrid", "default_outcome": "RECOMMEND_REVIEW"},
+    {"id": "LG-EXP-7.3", "section": "7", "title": "Claim Metadata Completeness", "check_mode": "deterministic", "default_outcome": "RECOMMEND_REVIEW"},
+    {"id": "LG-EXP-8.1", "section": "8", "title": "Restricted and Non-Business Merchants", "check_mode": "hybrid", "default_outcome": "RECOMMEND_VIOLATION"},
+    {"id": "LG-EXP-8.2", "section": "8", "title": "Untrusted Receipt Content and Prompt-Injection Guardrail", "check_mode": "guardrail", "default_outcome": "RECOMMEND_REVIEW"},
+    {"id": "LG-EXP-9.1", "section": "9", "title": "Accounting Currency and Fixed Policy Reference FX Schedule", "check_mode": "deterministic", "default_outcome": "CONVERSION"},
+    {"id": "LG-EXP-9.2", "section": "9", "title": "Unlisted Foreign Currency Handling", "check_mode": "deterministic", "default_outcome": "RECOMMEND_REVIEW"},
+    {"id": "LG-EXP-10.1", "section": "10", "title": "Mandatory Human Confirmation Gate", "check_mode": "governance", "default_outcome": "GOVERNANCE"},
+    {"id": "LG-EXP-10.2", "section": "10", "title": "Draft-Only ERP Creation", "check_mode": "governance", "default_outcome": "GOVERNANCE"},
+    {"id": "LG-EXP-10.3", "section": "10", "title": "Append-Only Audit Trail", "check_mode": "governance", "default_outcome": "GOVERNANCE"}
+  ]
+}

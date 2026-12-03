@@ -1,0 +1,49 @@
+{
+  "manifest_version": "split-manifest-v1",
+  "status": "LOCKED_PROTOCOL_PENDING_CORD_DOWNLOAD",
+  "created_at": "2026-12-03T05:25:00-08:00",
+  "policy_version": "policy-v0.1",
+  "append_only_rule": "Once IDs are populated after Week 2 download approval, never silently reassign IDs between splits. Record any unsealing or correction in changelog.",
+  "field_extraction": {
+    "dataset": "naver-clova-ix/cord-v2",
+    "license": "CC-BY-4.0",
+    "download_status": "NOT_DOWNLOADED_WEEK1",
+    "official_counts": {
+      "train": 800,
+      "dev": 100,
+      "test": 100
+    },
+    "usage_contract": {
+      "train": "Optional small declared few-shot pool and policy-check sampling pool only.",
+      "dev": "Exclusive tuning and development iteration split.",
+      "test": "SEALED. Do not inspect images, labels, or per-item errors. Aggregate eval only after explicit user approval."
+    },
+    "extraction_fewshot_train_ids": [],
+    "test_sealed": true,
+    "test_first_eval_timing": "TBD_USER_CONFIRMATION_WEEK4_OR_WEEK7",
+    "test_eval_runs": [],
+    "unsealed_test_ids": []
+  },
+  "policy_compliance": {
+    "source_splits_allowed": ["train", "dev"],
+    "source_splits_forbidden": ["test"],
+    "target_total_cases": "80-120",
+    "target_heldout_ratio": "approx_one_third_30_to_40",
+    "sampling_seed": 20261203,
+    "heldout_status": "PENDING_CORD_DOWNLOAD_AND_SEAL",
+    "sealed_at": null,
+    "heldout_gold_local_path": ".local/sealed/policy-heldout-gold.json",
+    "heldout_gold_sha256": null,
+    "dev_case_ids": [],
+    "heldout_case_ids": [],
+    "heldout_eval_runs": [],
+    "unsealed_heldout_ids": []
+  },
+  "changelog": [
+    {
+      "timestamp": "2026-12-03T05:25:00-08:00",
+      "actor": "Antigravity",
+      "note": "Week 1 protocol lock created before dataset download; ID lists intentionally empty until Week 2 user-approved CORD v2 download."
+    }
+  ]
+}

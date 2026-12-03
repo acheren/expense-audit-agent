@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "locale": "en",
+    "label": "English"
+  },
+  "app": {
+    "title": "expense-audit-agent",
+    "subtitle": "Expense-Claim Review Workspace (Week 1 Skeleton)",
+    "fictional_badge": "Fictional Demo · Lumen Grove Pte. Ltd.",
+    "lang_switch_label": "Language",
+    "switch_to_en": "EN",
+    "switch_to_zh": "中文"
+  },
+  "status": {
+    "section_title": "System Health & Guardrails",
+    "health_label": "Service Health",
+    "health_ok": "Healthy",
+    "health_loading": "Checking...",
+    "health_error": "Unavailable",
+    "policy_label": "Frozen Policy",
+    "llm_mode_label": "LLM Client Mode",
+    "llm_mode_stub": "Week 1 stub (no live calls)",
+    "llm_config_label": "LLM Env Vars",
+    "llm_config_ready": "Configured (env)",
+    "llm_config_incomplete": "Not configured yet (stub only)",
+    "budget_label": "MVP Budget Guard",
+    "budget_cap_note": "Hard stop at USD 10.00; asks user before any further spend.",
+    "budget_status_ok": "Within budget",
+    "budget_status_stopped": "Budget cap reached — calls halted"
+  },
+  "panels": {
+    "receipt_title": "1. Receipt & Claim Metadata",
+    "receipt_badge": "Week 2",
+    "receipt_placeholder": "Receipt image preview, extracted fields, and verbatim evidence spans will appear here in Week 2 after user-approved CORD v2 download.",
+    "policy_title": "2. Policy Check & Clause Citations",
+    "policy_badge": "Week 3",
+    "policy_placeholder": "Clause-level recommendations (RECOMMEND_APPROVE / RECOMMEND_REVIEW / RECOMMEND_VIOLATION) citing frozen policy-v0.1 clauses will appear here in Week 3.",
+    "decision_title": "3. Human Confirmation Gate & ERP Draft",
+    "decision_badge": "Week 3 & Week 5",
+    "decision_placeholder": "Human confirmation, override comment, and Draft-only ERPNext / Frappe HRMS creation are disabled in this Week 1 skeleton. The model never auto-submits or approves claims."
+  },
+  "footer": {
+    "disclaimer": "Portfolio project only. Company, employees, and policy-v0.1 are 100% fictional. No real company or personal data is used.",
+    "credits": "Planned upstream credits: CORD v2 receipts (NAVER CLOVA, CC BY 4.0; not downloaded in Week 1); Frappe ERPNext & Frappe HRMS (GPL-3.0, HTTP API integration planned for Week 5, not vendored)."
+  }
+}

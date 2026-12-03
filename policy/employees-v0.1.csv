@@ -1,0 +1,13 @@
+employee_id,full_name,email,department,title,app_role,base_location,cost_center,status,hire_date,termination_date
+LG-EMP-001,Mei-Ling Tan,meiling.tan@lumengrove.example,Finance,Accounts Payable Accountant,ap_accountant,Singapore,CC-FIN-SG,active,2023-03-01,
+LG-EMP-002,Kenneth Chong,kenneth.chong@lumengrove.example,Finance,Finance Manager,finance_manager,Singapore,CC-FIN-SG,active,2021-07-15,
+LG-EMP-003,Rachel Koh,rachel.koh@lumengrove.example,Compliance & Risk,Internal Audit Analyst,auditor_readonly,Singapore,CC-CMP-SG,active,2024-01-08,
+LG-EMP-004,Arjun Nair,arjun.nair@lumengrove.example,Advisory,Senior Consultant,submitter,Singapore,CC-ADV-SEA,active,2022-09-01,
+LG-EMP-005,Hana Wijaya,hana.wijaya@lumengrove.example,Client Delivery,Implementation Lead,submitter,Jakarta (Regional Hub),CC-DEL-ID,active,2023-06-12,
+LG-EMP-006,Daniel Lim,daniel.lim@lumengrove.example,Business Development,Account Executive,submitter,Singapore,CC-BD-SEA,active,2024-04-01,
+LG-EMP-007,Siti Rahmawati,siti.rahmawati@lumengrove.example,Client Delivery,Solutions Analyst,submitter,Jakarta (Regional Hub),CC-DEL-ID,active,2024-08-19,
+LG-EMP-008,Benjamin Ong,benjamin.ong@lumengrove.example,Engineering,Field Integration Engineer,submitter,Singapore,CC-ENG-SG,active,2023-11-06,
+LG-EMP-009,Nadia Putri,nadia.putri@lumengrove.example,Advisory,Associate Consultant,submitter,Jakarta (Regional Hub),CC-ADV-SEA,active,2025-02-03,
+LG-EMP-010,Priya Subramaniam,priya.subramaniam@lumengrove.example,Business Development,Regional Partnerships Manager,submitter,Singapore,CC-BD-SEA,active,2022-05-16,
+LG-EMP-011,Budi Santoso,budi.santoso@lumengrove.example,Operations,Field Operations Coordinator,submitter,Jakarta (Regional Hub),CC-OPS-ID,active,2025-09-01,
+LG-EMP-012,Farhan Hakim,farhan.hakim@lumengrove.example,Advisory,Former Analyst (Fictional Terminated Test Record),submitter,Singapore,CC-ADV-SEA,terminated,2024-02-01,2026-01-31

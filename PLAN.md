@@ -1,0 +1,81 @@
+# expense-audit-agent 计划与交接
+
+周期从用户批准开工日起算，共 **7 周**（原 6 周，因界面 i18n、中英 README 和中英录屏／字幕而延长，以免压缩评测隔离与 ERP 审查）。第 0 阶段真实试用不排进这 7 周。
+
+说明书：`docs/spec.md`（由用户放入）。规则：`AGENTS.md`。
+
+## 当前状态
+
+- 日期：2026-12-02（美国太平洋时间）
+- 状态：说明书已批准并完成修订；本地仓库尚未创建。
+- 下一行动：用户将 `docs/spec.md` 放入 `~/Documents/Projects/expense-audit-agent` 后，按 `antigravity-prompt.md` 启动第 1 周。第 1 周不 commit、不 push、不运行第三方代码、不下载数据集、不发起模型调用。
+
+## 已决定
+
+- 2026-12-03 PT：模型接口走 OpenAI 兼容三项配置 `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL`；用户选定 `LLM_MODEL=deepseek-flash`、`LLM_BASE_URL=https://api.deepseek.com`；密钥由用户自己在本地 `.env` 填写，不进聊天、不进仓库；MVP 总预算上限 10 美元，超了停下问用户；数据全部虚构；不依赖 ai-service-gateway；ERP Docker 是否做推迟到第 5 周，备选是 mock 接口；README 与界面均中英双语。
+
+## 里程碑与验收
+
+### 第 1 周：仓库骨架、制度与数据卡、切分锁定
+
+- 建立本地目录骨架与文档（`AGENTS.md`、`PLAN.md`、`CLAUDE.md`、`GEMINI.md`、`.gitignore`、`.env.example`）。
+- 虚构制度与员工表初稿（如 `policy-v0.1`）。
+- 数据卡模板和 CORD v2 下载说明；锁官方 split 的使用约定。本周不下载数据、不跑第三方。
+- Docker 与空复核页或健康检查骨架；i18n 占位（`en` / `zh-CN`）；OpenAI 兼容客户端空壳与预算记录格式。
+- **验收：** 只读文档能说清数据来源、测试集不看、`LLM_*` 配置和 10 美元预算规则；无密钥、无大数据文件；界面能切换中英文占位文案。
+
+### 第 2 周：抽取管道与开发集指标
+
+- 用户批准后下载 CORD v2，封存 test 与制度检查 held-out。
+- 实现抽取与规范化；预算计数器可用。只在官方 `dev`（及已声明的 train 示例）上调参。
+- **验收：** dev 评测可重复；规范化函数有测试；仍未看官方 test；客户端读环境变量而非写死供应商。
+
+### 第 3 周：制度检查、合成标注、确认界面
+
+- 完成开发集违规标注；实现政策检查与确定性工具；确认流程中英文齐全。
+- **验收：** 手工走查出处正确；无 ERP 也能演示确认前步骤；中英文都能走通。
+
+### 第 4 周：护栏、评测脚手架、基线
+
+- 注入测试、日志脱敏、费用与延迟；用模拟累计值验证满 10 美元会停。
+- 纯提示词基线，以及适用时的全文 vs 检索对比。held-out 保持隔离。官方 test 第一次汇总可在本周末或第 7 周进行，须用户同意，不得为调参提前逐条看。
+- **验收：** 可重复的评测入口、失败案例模板、开发集基线对照、可查询累计费用。
+
+### 第 5 周：ERP 集成（先审查，再经用户批准后启动）
+
+- 克隆 `frappe_docker` 等到 `~/Documents/Clones/`，审查将运行的 Docker 配置、对外请求、镜像和自写适配器，提交用户批准后再启动。
+- 只创建 Draft Expense Claim，不自动 Submit。
+- **验收：** 确认后 ERP 中出现 Draft（截图或短视频）；手册写明启动卡点。若环境受阻，须用户同意后才能降级为适配器加契约测试。
+
+### 第 6 周：双语文档与界面核对
+
+- 互链且对等的 `README.md` 与 `README.zh-CN.md`；上线手册、中英使用说明、访谈纪要、ROI 模板；通核 i18n。
+- 评测报告初稿。
+- **验收：** 只读中文或只读英文 README 都能理解启动与演示；界面切换无阻塞性缺失。
+
+### 第 7 周：录屏与交付收口
+
+- 两分钟演示：中英各一版，或一版配另一语言字幕。
+- 补完评测报告与费用说明；全仓库检查无密钥、无真实数据。
+- **验收：** 按任一语种 README 走通演示；能讲清自研与上游、数字如何测得。
+
+## 交接日志（只追加）
+
+格式如下。不要改、不要删前人写过的条目。纠正请另追加一条。
+
+```
+### YYYY-MM-DD HH:MM PT · 署名
+- 做了：……
+- 没做完 / 卡住：……
+- 决定及理由：……
+- 下一步 / 建议谁接：……
+```
+
+（尚无条目。第 1 周收工时由执行的 agent 追加第一条。）
+
+
+### 2026-12-03 07:12 PT · Antigravity
+- 做了：完成第 1 周全部交付物——新增 `.env.example`、`Dockerfile`、`docker-compose.yml`、`pyproject.toml`；冻结虚构制度 `policy/policy-v0.1.md`（及 `.clauses.json`）与 12 人虚构员工表 `policy/employees-v0.1.{json,csv}`；编写 `docs/data-card-template.md`、`docs/cord-v2-data-card.md`（含未执行的下载步骤）、`docs/eval-splits.md` 与 `eval/splits/split-manifest.json`；编写 `docs/llm-and-budget.md`、`i18n/{en,zh-CN}.json`、OpenAI 兼容客户端空壳（`src/.../llm/client.py`）、`.local/llm-usage.json` 预算护栏（`src/.../obs/budget.py`，10 美元硬停）及健康检查与可切中英文空复核页（`src/.../review_ui/`）；14 项单元测试在 Python 3.9.6 全部通过。
+- 没做完 / 卡住：无阻塞；因本机未安装 Docker/Node 且第 1 周禁止下载数据或启动第三方栈，`docker compose up --build` 与 CORD v2 下载/封存命令均标「未验证」；待确认项：是否批准第 2 周下载 CORD v2、`policy-v0.1` 阈值与固定评测汇率是否需调整、官方 `test` 首次评测安排在第 4 周还是第 7 周、第 2–3 周是否仍保留零依赖前端或改用 TypeScript/FastAPI。
+- 决定及理由：第 1 周后端与空复核页采用 Python 3.9+ 标准库零依赖实现，否决了直接引入 FastAPI + Node/TypeScript 前端（因本机缺 Node/Docker 且第 1 周不拉第三方包，标准库可在本地直接验证 `/health`、i18n 切换与客户端空壳）；虚构制度放 `policy/`、切分清单放 `eval/splits/`，否决了放入 `data/`（因 `.gitignore` 已忽略 `data/` 以防 CORD 大文件误入库）；附录 A 采用固定虚构评测汇率（`1 SGD = 12,000 IDR`），否决了模拟实时汇率接口以保证评测确定性且不假装真实汇率源。
+- 下一步 / 建议谁接：待用户验收第 1 周并书面批准下载 CORD v2、在本地 `.env` 填入 `LLM_API_KEY` 后，由 Antigravity 或其他编码 agent 接手第 2 周（下载并封存 `test` / `policy-heldout`、实现抽取管道与 `dev` 指标）。

@@ -1,0 +1,45 @@
+# secrets and local env
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# local usage, real-trial, and caches (never commit)
+.local/
+var/
+logs/
+*.log
+
+# datasets and receipts (CORD is large; real receipts must never be committed)
+data/
+datasets/
+cord/
+raw-data/
+receipts/
+*.parquet
+
+# model and eval outputs
+outputs/
+artifacts/
+eval-results/
+.eval-cache/
+.promptfoo/
+
+# credentials
+*.pem
+*.key
+credentials.json
+
+# python / node
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+dist/
+build/
+.DS_Store
+
+# large raw recordings; published links belong in docs
+/demo-raw/
+*.mp4

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="__LOCALE__">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="app.title">__APP_TITLE__</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body data-initial-locale="__LOCALE__">
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-row">
+        <h1 class="brand-title" data-i18n="app.title">__APP_TITLE__</h1>
+        <span class="badge badge-fictional" data-i18n="app.fictional_badge">__FICTIONAL_BADGE__</span>
+      </div>
+      <p class="brand-subtitle" data-i18n="app.subtitle">__APP_SUBTITLE__</p>
+    </div>
+    <div class="lang-controls" role="group" aria-label="Language switcher">
+      <span class="lang-label" data-i18n="app.lang_switch_label">__LANG_SWITCH_LABEL__</span>
+      <button type="button" class="lang-btn" data-locale-btn="en" data-i18n="app.switch_to_en">EN</button>
+      <button type="button" class="lang-btn" data-locale-btn="zh-CN" data-i18n="app.switch_to_zh">中文</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="status-card" aria-labelledby="status-heading">
+      <h2 id="status-heading" class="section-heading" data-i18n="status.section_title">__STATUS_SECTION_TITLE__</h2>
+      <div class="status-grid">
+        <div class="metric">
+          <span class="metric-label" data-i18n="status.health_label">__STATUS_HEALTH_LABEL__</span>
+          <span class="metric-value pill pill-ok" id="health-value" data-i18n="status.health_loading">__STATUS_HEALTH_LOADING__</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label" data-i18n="status.policy_label">__STATUS_POLICY_LABEL__</span>
+          <span class="metric-value mono" id="policy-version">policy-v0.1</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label" data-i18n="status.llm_mode_label">__STATUS_LLM_MODE_LABEL__</span>
+          <span class="metric-value" id="llm-mode" data-i18n="status.llm_mode_stub">__STATUS_LLM_MODE_STUB__</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label" data-i18n="status.llm_config_label">__STATUS_LLM_CONFIG_LABEL__</span>
+          <span class="metric-value" id="llm-config-status" data-i18n="status.llm_config_incomplete">__STATUS_LLM_CONFIG_INCOMPLETE__</span>
+        </div>
+        <div class="metric metric-wide">
+          <span class="metric-label" data-i18n="status.budget_label">__STATUS_BUDGET_LABEL__</span>
+          <div class="budget-row">
+            <span class="metric-value mono" id="budget-numbers">$0.00 / $10.00 USD</span>
+            <span class="pill pill-ok" id="budget-pill" data-i18n="status.budget_status_ok">__STATUS_BUDGET_STATUS_OK__</span>
+          </div>
+          <p class="metric-note" data-i18n="status.budget_cap_note">__STATUS_BUDGET_CAP_NOTE__</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace-grid" aria-label="Review workspace placeholders">
+      <article class="panel">
+        <div class="panel-header">
+          <h3 data-i18n="panels.receipt_title">__PANELS_RECEIPT_TITLE__</h3>
+          <span class="badge badge-muted" data-i18n="panels.receipt_badge">__PANELS_RECEIPT_BADGE__</span>
+        </div>
+        <p class="panel-body" data-i18n="panels.receipt_placeholder">__PANELS_RECEIPT_PLACEHOLDER__</p>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h3 data-i18n="panels.policy_title">__PANELS_POLICY_TITLE__</h3>
+          <span class="badge badge-muted" data-i18n="panels.policy_badge">__PANELS_POLICY_BADGE__</span>
+        </div>
+        <p class="panel-body" data-i18n="panels.policy_placeholder">__PANELS_POLICY_PLACEHOLDER__</p>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h3 data-i18n="panels.decision_title">__PANELS_DECISION_TITLE__</h3>
+          <span class="badge badge-muted" data-i18n="panels.decision_badge">__PANELS_DECISION_BADGE__</span>
+        </div>
+        <p class="panel-body" data-i18n="panels.decision_placeholder">__PANELS_DECISION_PLACEHOLDER__</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footer.disclaimer">__FOOTER_DISCLAIMER__</p>
+    <p class="footer-credits" data-i18n="footer.credits">__FOOTER_CREDITS__</p>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
