@@ -518,6 +518,54 @@ class CordDatasetLoader:
             selected = [self.load_dev_sample(i) for i in range(count)]
         return selected
 
+    def _load_train_row_by_index(self, index: int) -> CordSample:
+        import pyarrow.parquet as pq
+
+        raw_dir = self.data_dir / "raw" / "data"
+        train_files = sorted(raw_dir.glob("train-*.parquet"))
+        if not train_files:
+            raise FileNotFoundError(f"CORD v2 train parquet files not found under {raw_dir}.")
+        offset = 0
+        for tf in train_files:
+            pf = pq.ParquetFile(tf)
+            n = int(pf.metadata.num_rows)
+            if index < offset + n:
+                table = pq.read_table(tf)
+                row = table.slice(index - offset, 1).to_pylist()[0]
+                return self._parse_row("train", index, row)
+            offset += n
+        raise IndexError(f"train index out of range: {index}")
+
+    def load_policy_dev_sample(self, sample_id: str) -> CordSample:
+        """Load one CORD sample ONLY if it is explicitly listed in `policy_compliance.dev_case_ids`.
+
+        Hard-blocks any `test` ID, any `policy-heldout` ID, or any undeclared ID.
+        """
+        cleaned = sample_id.strip()
+        if "test" in cleaned.lower() or "heldout" in cleaned.lower():
+            raise SealedSplitAccessError(
+                f"Access to sealed sample {sample_id!r} is strictly prohibited."
+            )
+        manifest = self._load_manifest()
+        pc = manifest.get("policy_compliance", {})
+        heldout_ids = set(pc.get("heldout_case_ids") or [])
+        dev_ids = set(pc.get("dev_case_ids") or [])
+        if cleaned in heldout_ids:
+            raise SealedSplitAccessError(
+                f"Sample {sample_id!r} belongs to sealed `policy-heldout` and cannot be read."
+            )
+        if cleaned not in dev_ids:
+            raise SealedSplitAccessError(
+                f"Sample {sample_id!r} is not in locked `policy_compliance.dev_case_ids`."
+            )
+        if cleaned.startswith("cord-v2-dev-"):
+            idx = int(cleaned.split("-")[-1])
+            return self.load_dev_sample(idx)
+        if cleaned.startswith("cord-v2-train-"):
+            idx = int(cleaned.split("-")[-1])
+            return self._load_train_row_by_index(idx)
+        raise ValueError(f"Unrecognized policy-dev sample ID format: {sample_id!r}")
+
     def load_sample(self, split: str, index: int, *, check_policy_heldout: bool = False) -> CordSample:
         normalized = self.assert_split_allowed(split)
         if normalized == "dev":
@@ -535,20 +583,7 @@ class CordDatasetLoader:
             )
         if check_policy_heldout:
             self.assert_not_policy_heldout(sample_id)
-        import pyarrow.parquet as pq
-
-        raw_dir = self.data_dir / "raw" / "data"
-        train_files = sorted(raw_dir.glob("train-*.parquet"))
-        offset = 0
-        for tf in train_files:
-            pf = pq.ParquetFile(tf)
-            n = int(pf.metadata.num_rows)
-            if index < offset + n:
-                table = pq.read_table(tf)
-                row = table.slice(index - offset, 1).to_pylist()[0]
-                return self._parse_row("train", index, row)
-            offset += n
-        raise IndexError(f"train index out of range: {index}")
+        return self._load_train_row_by_index(index)
 
 
 def main() -> int:

@@ -65,6 +65,7 @@ class TestPolicyAndWeek1Fixtures(unittest.TestCase):
         fe = manifest["field_extraction"]
         self.assertEqual(fe["download_status"], "DOWNLOADED_VERIFIED_WEEK2")
         self.assertTrue(fe["test_sealed"])
+        self.assertEqual(fe["test_first_eval_timing"], "WEEK7_ONLY_AFTER_USER_APPROVAL")
         self.assertEqual(fe["official_counts"], {"train": 800, "dev": 100, "test": 100})
         self.assertEqual(fe["unsealed_test_ids"], [])
         self.assertEqual(len(fe["test_sealed_files"]), 1)

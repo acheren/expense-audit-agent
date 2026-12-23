@@ -1,20 +1,27 @@
-"""Python stdlib HTTP server for health check, bilingual review UI, and CORD v2 dev preview.
+"""Python stdlib HTTP server for health check, bilingual review UI, policy check, confirmation, and audit log.
 
 Endpoints:
-  GET  /health                        -> JSON health, policy version, sanitized LLM status, budget
-  GET  /api/i18n/<locale>             -> JSON i18n catalog (`en` or `zh-CN`)
-  GET  /api/dev/samples               -> List CORD v2 `dev` samples & latest cached extraction status
-  GET  /api/dev/samples/<idx>         -> Metadata + cached extraction result for one `dev` sample
-  GET  /api/dev/samples/<idx>/image   -> Raw receipt image bytes for one `dev` sample
-  POST /api/dev/samples/<idx>/extract -> Trigger live extraction for one `dev` sample (budget-guarded)
-  GET  /                              -> Bilingual review workspace (`?lang=en|zh-CN`)
-  GET  /static/<file>                 -> Local CSS / JS assets (zero external CDN)
+  GET  /health                                  -> Health, policy version, sanitized LLM status, budget
+  GET  /api/i18n/<locale>                       -> Bilingual i18n catalog (`en` or `zh-CN`)
+  GET  /api/reviewers                           -> Fictional demo reviewer roles (LG-EXP-10.1)
+  GET  /api/policy-dev/cases                    -> List 65 locked `policy-dev` synthetic claims
+  GET  /api/policy-dev/cases/<case_id>          -> Case detail + deterministic policy audit + Draft preview + audit log
+  GET  /api/policy-dev/cases/<case_id>/image    -> Original CORD v2 image bytes for locked `policy-dev` case
+  POST /api/policy-dev/cases/<case_id>/review   -> Human confirmation (approve / reject / edit + re-run rules) -> AuditLog
+  GET  /api/audit/<claim_id>                    -> Append-only audit events for a claim
+  GET  /api/dev/samples                         -> List CORD v2 `dev` samples & cached extraction status
+  GET  /api/dev/samples/<idx>                   -> Metadata + cached extraction result for one `dev` sample
+  GET  /api/dev/samples/<idx>/image             -> Raw receipt image bytes for one `dev` sample
+  POST /api/dev/samples/<idx>/extract           -> Trigger live extraction for one `dev` sample (budget-guarded)
+  GET  /                                        -> Bilingual review workspace (`?lang=en|zh-CN`)
+  GET  /static/<file>                           -> Local CSS / JS assets
 
 Sealed splits (`test`, `policy-heldout`) are strictly forbidden (HTTP 403).
 """
 
 from __future__ import annotations
 
+import copy
 import html
 import json
 import os
@@ -26,16 +33,25 @@ from typing import Any, Dict, List, Mapping, Optional
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from expense_audit_agent import POLICY_VERSION, __version__
-from expense_audit_agent.data.cord import CordDatasetLoader, DEFAULT_DATA_DIR, DEFAULT_MANIFEST_PATH
+from expense_audit_agent.data.cord import (
+    CordDatasetLoader,
+    DEFAULT_DATA_DIR,
+    DEFAULT_MANIFEST_PATH,
+    SealedSplitAccessError,
+)
 from expense_audit_agent.eval.dev_eval import DEFAULT_RESULTS_DIR
+from expense_audit_agent.eval.policy_dev_builder import DEFAULT_POLICY_DEV_PATH
 from expense_audit_agent.extract.extractor import ReceiptExtractionError, ReceiptExtractor
+from expense_audit_agent.extract.normalize import normalize_amount, normalize_currency, normalize_date, normalize_merchant
 from expense_audit_agent.llm.client import LLMConfig, LLMConfigError, LLMRequestError, OpenAICompatibleClient
+from expense_audit_agent.obs.audit_log import AuditLog, DEFAULT_AUDIT_LOG_PATH
 from expense_audit_agent.obs.budget import (
     DEFAULT_USAGE_PATH,
     WEEK2_SOFT_STOP_USD,
     BudgetExceededError,
     BudgetTracker,
 )
+from expense_audit_agent.policy.engine import ClaimContext, PolicyEngine
 from expense_audit_agent.review_ui.i18n import (
     DEFAULT_LOCALE,
     SUPPORTED_LOCALES,
@@ -56,6 +72,20 @@ CONTENT_TYPES = {
 _DEV_SAMPLE_RE = re.compile(r"^/api/dev/samples/(\d+)$")
 _DEV_IMAGE_RE = re.compile(r"^/api/dev/samples/(\d+)/image$")
 _DEV_EXTRACT_RE = re.compile(r"^/api/dev/samples/(\d+)/extract$")
+_POLICY_CASE_RE = re.compile(r"^/api/policy-dev/cases/([A-Za-z0-9_-]+)$")
+_POLICY_IMAGE_RE = re.compile(r"^/api/policy-dev/cases/([A-Za-z0-9_-]+)/image$")
+_POLICY_REVIEW_RE = re.compile(r"^/api/policy-dev/cases/([A-Za-z0-9_-]+)/review$")
+_AUDIT_CLAIM_RE = re.compile(r"^/api/audit/([A-Za-z0-9_-]+)$")
+
+
+def _is_sealed_route(path: str) -> bool:
+    lowered = path.lower()
+    return (
+        lowered.startswith("/api/test")
+        or "heldout" in lowered
+        or "held-out" in lowered
+        or "cord-v2-test-" in lowered
+    )
 
 
 def render_index_html(locale: str, i18n_dir: Path | None = None) -> str:
@@ -94,7 +124,9 @@ def render_index_html(locale: str, i18n_dir: Path | None = None) -> str:
         "__PANELS_DECISION_TITLE__": flat["panels.decision_title"],
         "__PANELS_DECISION_BADGE__": flat["panels.decision_badge"],
         "__PANELS_DECISION_PLACEHOLDER__": flat["panels.decision_placeholder"],
+        "__REVIEW_MODE_LABEL__": flat["review.mode_label"],
         "__REVIEW_SAMPLE_LABEL__": flat["review.sample_label"],
+        "__REVIEW_ACTOR_LABEL__": flat["review.actor_label"],
         "__REVIEW_EXTRACT_BUTTON__": flat["review.extract_button"],
         "__REVIEW_SEALED_NOTICE__": flat["review.sealed_notice"],
         "__FOOTER_DISCLAIMER__": flat["footer.disclaimer"],
@@ -115,22 +147,28 @@ class ReviewUIAppServer(ThreadingHTTPServer):
         *,
         i18n_dir: Optional[Path] = None,
         usage_path: Path = DEFAULT_USAGE_PATH,
+        audit_log_path: Path = DEFAULT_AUDIT_LOG_PATH,
         environ: Optional[Mapping[str, str]] = None,
         default_locale: str = DEFAULT_LOCALE,
         data_dir: Path = DEFAULT_DATA_DIR,
         manifest_path: Path = DEFAULT_MANIFEST_PATH,
         results_dir: Path = DEFAULT_RESULTS_DIR,
+        policy_dev_path: Path = DEFAULT_POLICY_DEV_PATH,
         cord_loader: Optional[Any] = None,
         extractor_override: Optional[Any] = None,
+        policy_engine: Optional[PolicyEngine] = None,
     ) -> None:
         self.i18n_dir = default_i18n_dir() if i18n_dir is None else Path(i18n_dir)
         self.budget_tracker = BudgetTracker(
             usage_path=usage_path,
             soft_stop_usd=WEEK2_SOFT_STOP_USD,
         )
+        self.audit_log = AuditLog(log_path=audit_log_path)
+        self.policy_engine = policy_engine if policy_engine is not None else PolicyEngine()
         self.environ = environ
         self.default_locale = resolve_locale(default_locale)
         self.results_dir = Path(results_dir)
+        self.policy_dev_path = Path(policy_dev_path)
         self.cord_loader = (
             cord_loader
             if cord_loader is not None
@@ -138,14 +176,212 @@ class ReviewUIAppServer(ThreadingHTTPServer):
         )
         self.extractor_override = extractor_override
         self.live_extractions: Dict[int, Dict[str, Any]] = {}
+        # In-memory working overrides for edited policy-dev cases (original JSON on disk stays immutable).
+        self.policy_dev_overrides: Dict[str, Dict[str, Any]] = {}
+        self.human_decisions: Dict[str, Dict[str, Any]] = {}
         super().__init__(server_address, ReviewUIRequestHandler)
 
+    def _load_policy_dev_cases_raw(self) -> Dict[str, Dict[str, Any]]:
+        if not self.policy_dev_path.exists():
+            return {}
+        data = json.loads(self.policy_dev_path.read_text(encoding="utf-8"))
+        out: Dict[str, Dict[str, Any]] = {}
+        for item in data.get("cases", []):
+            cid = str(item["case_id"])
+            out[cid] = item
+        return out
+
+    def _get_working_policy_case(self, case_id: str) -> Dict[str, Any]:
+        if case_id in self.policy_dev_overrides:
+            return self.policy_dev_overrides[case_id]
+        cases = self._load_policy_dev_cases_raw()
+        if case_id not in cases:
+            raise KeyError(case_id)
+        return copy.deepcopy(cases[case_id])
+
+    def list_policy_dev_cases(self) -> Dict[str, Any]:
+        cases = self._load_policy_dev_cases_raw()
+        items: List[Dict[str, Any]] = []
+        for cid, raw_case in cases.items():
+            working = self.policy_dev_overrides.get(cid, raw_case)
+            claim = ClaimContext.from_dict(working["claim_context"])
+            audit = self.policy_engine.evaluate(working["receipt"], claim)
+            human_state = self.human_decisions.get(cid)
+            items.append(
+                {
+                    "case_id": cid,
+                    "cord_sample_id": working["cord_sample_id"],
+                    "scenario_tag": working.get("scenario_tag"),
+                    "decision": audit.decision,
+                    "recommendation": audit.recommendation,
+                    "risk_level": audit.risk_level,
+                    "triggered_clause_count": len(audit.triggered_clause_ids),
+                    "human_status": human_state["action"] if human_state else None,
+                    "image_url": f"/api/policy-dev/cases/{cid}/image",
+                }
+            )
+        return {
+            "split": "policy-dev",
+            "policy_version": self.policy_engine.catalog.policy_version,
+            "test_split_sealed": True,
+            "policy_heldout_sealed": True,
+            "total": len(items),
+            "cases": items,
+        }
+
+    def get_policy_dev_case_detail(self, case_id: str) -> Dict[str, Any]:
+        working = self._get_working_policy_case(case_id)
+        claim = ClaimContext.from_dict(working["claim_context"])
+        audit = self.policy_engine.evaluate(working["receipt"], claim)
+        audit_events = self.audit_log.query_by_claim(claim.claim_id)
+        return {
+            "case_id": case_id,
+            "cord_sample_id": working["cord_sample_id"],
+            "split": "policy-dev",
+            "scenario_tag": working.get("scenario_tag"),
+            "image_url": f"/api/policy-dev/cases/{case_id}/image",
+            "receipt": working["receipt"],
+            "claim_context": working["claim_context"],
+            "audit_result": audit.to_dict(),
+            "human_review": self.human_decisions.get(case_id),
+            "audit_timeline": audit_events,
+        }
+
+    def submit_policy_dev_review(self, case_id: str, body: Mapping[str, Any]) -> tuple[HTTPStatus, Dict[str, Any]]:
+        working = self._get_working_policy_case(case_id)
+        action = str(body.get("action") or "").strip().lower()
+        actor_id = str(body.get("actor_id") or "").strip()
+        reason = str(body.get("reason") or "").strip()
+        request_id = str(body.get("request_id") or "").strip() or None
+
+        if action not in ("approve", "reject", "edit"):
+            return HTTPStatus.BAD_REQUEST, {
+                "error": "invalid_action",
+                "message": "action must be one of: approve, reject, edit.",
+            }
+
+        actor = self.policy_engine.employees.get_employee(actor_id)
+        if actor is None or not actor.can_confirm_claims:
+            return HTTPStatus.FORBIDDEN, {
+                "error": "reviewer_role_forbidden",
+                "message": "Only active ap_accountant or finance_manager roles may confirm, reject, or edit claims (LG-EXP-10.1).",
+            }
+
+        if action in ("reject", "edit") and not reason:
+            return HTTPStatus.BAD_REQUEST, {
+                "error": "reason_required",
+                "message": "A non-empty reason is required when rejecting a claim or editing fields.",
+            }
+
+        edited_fields: Optional[Dict[str, Any]] = None
+        if action == "edit":
+            edits = body.get("edits")
+            if not isinstance(edits, Mapping) or not edits:
+                return HTTPStatus.BAD_REQUEST, {
+                    "error": "edits_required",
+                    "message": "edits object must be provided for action='edit'.",
+                }
+            edited_fields = {}
+            receipt = working["receipt"]
+            claim_ctx = working["claim_context"]
+
+            if "merchant" in edits:
+                new_m = str(edits["merchant"]).strip() or None
+                edited_fields["merchant"] = {"before": receipt.get("merchant_raw"), "after": new_m}
+                receipt["merchant_raw"] = new_m
+                receipt["merchant"] = normalize_merchant(new_m)
+            if "date" in edits:
+                new_d = str(edits["date"]).strip() or None
+                edited_fields["date"] = {"before": receipt.get("date"), "after": normalize_date(new_d) or new_d}
+                receipt["date_raw"] = new_d
+                receipt["date"] = normalize_date(new_d)
+            if "currency" in edits:
+                new_c = str(edits["currency"]).strip() or None
+                norm_c = normalize_currency(new_c) or new_c
+                edited_fields["currency"] = {"before": receipt.get("currency"), "after": norm_c}
+                receipt["currency_raw"] = new_c
+                receipt["currency"] = norm_c
+                claim_ctx["claimed_currency"] = norm_c
+            if "total" in edits:
+                raw_t = str(edits["total"]).strip()
+                norm_t = normalize_amount(raw_t, currency=str(receipt.get("currency") or "IDR"))
+                val_t = str(norm_t) if norm_t is not None else (raw_t or None)
+                edited_fields["total"] = {"before": receipt.get("total"), "after": val_t}
+                receipt["total_raw"] = raw_t or None
+                receipt["total"] = val_t
+            if "claimed_amount" in edits:
+                raw_ca = str(edits["claimed_amount"]).strip()
+                edited_fields["claimed_amount"] = {"before": claim_ctx.get("claimed_amount"), "after": raw_ca}
+                claim_ctx["claimed_amount"] = raw_ca
+            if "category" in edits:
+                new_cat = str(edits["category"]).strip().upper()
+                edited_fields["category"] = {"before": claim_ctx.get("category"), "after": new_cat}
+                claim_ctx["category"] = new_cat
+            if "business_purpose" in edits:
+                new_bp = str(edits["business_purpose"]).strip()
+                edited_fields["business_purpose"] = {"before": claim_ctx.get("business_purpose"), "after": new_bp}
+                claim_ctx["business_purpose"] = new_bp
+            if "pre_approval_code" in edits:
+                new_pre = str(edits["pre_approval_code"]).strip() or None
+                edited_fields["pre_approval_code"] = {"before": claim_ctx.get("pre_approval_code"), "after": new_pre}
+                claim_ctx["pre_approval_code"] = new_pre
+
+            self.policy_dev_overrides[case_id] = working
+
+        claim = ClaimContext.from_dict(working["claim_context"])
+        audit_res = self.policy_engine.evaluate(working["receipt"], claim)
+        extraction_summary = {
+            "cord_sample_id": working["cord_sample_id"],
+            "merchant": working["receipt"].get("merchant"),
+            "date": working["receipt"].get("date"),
+            "currency": working["receipt"].get("currency"),
+            "total": working["receipt"].get("total"),
+            "line_item_count": len(working["receipt"].get("line_items") or []),
+        }
+        event_type_map = {
+            "approve": "human_review_approved",
+            "reject": "human_review_rejected",
+            "edit": "human_review_edited",
+        }
+        event = self.audit_log.append(
+            claim_id=claim.claim_id,
+            event_type=event_type_map[action],
+            actor_id=actor.employee_id,
+            actor_role=actor.app_role,
+            policy_version=audit_res.policy_version,
+            policy_hash=audit_res.policy_hash,
+            extraction_summary=extraction_summary,
+            decision=audit_res.decision,
+            recommendation=audit_res.recommendation,
+            risk_level=audit_res.risk_level,
+            triggered_clauses=[f.to_dict() for f in audit_res.findings],
+            human_action=action,
+            reason=reason or None,
+            edited_fields=edited_fields,
+            erp_draft_docstatus=0 if action == "approve" else None,
+            request_id=request_id,
+        )
+        self.human_decisions[case_id] = {
+            "action": action,
+            "actor_id": actor.employee_id,
+            "actor_name": actor.full_name,
+            "actor_role": actor.app_role,
+            "reason": reason or None,
+            "event_id": event.event_id,
+            "request_id": event.request_id,
+            "timestamp": event.timestamp,
+            "erp_draft_ready": action == "approve",
+        }
+        detail = self.get_policy_dev_case_detail(case_id)
+        detail["last_audit_event"] = event.to_dict()
+        return HTTPStatus.OK, detail
+
     def _load_cached_eval_map(self) -> tuple[Optional[str], Dict[int, Dict[str, Any]]]:
-        """Load predictions from the most recently modified `eval/results/*.json` file."""
+        """Load predictions from the most recently modified `eval/results/dev-*.json` file."""
         if not self.results_dir.exists():
             return None, {}
         candidates = sorted(
-            self.results_dir.glob("*.json"),
+            self.results_dir.glob("dev-*.json"),
             key=lambda p: p.stat().st_mtime,
             reverse=True,
         )
@@ -250,24 +486,28 @@ class ReviewUIAppServer(ThreadingHTTPServer):
     def build_health_payload(self) -> Dict[str, Any]:
         llm_config = LLMConfig.from_env(environ=self.environ)
         budget_status = self.budget_tracker.get_status()
+        policy_cases_count = len(self._load_policy_dev_cases_raw())
         return {
             "status": "ok",
             "app": "expense-audit-agent",
             "version": __version__,
-            "stage": "week2-extraction",
+            "stage": "week3-policy-and-confirmation",
             "fictional_company": "Lumen Grove Pte. Ltd.",
             "policy_version": POLICY_VERSION,
+            "policy_hash": self.policy_engine.catalog.policy_hash,
             "supported_locales": list(SUPPORTED_LOCALES),
             "default_locale": self.default_locale,
             "dev_samples_available": self._safe_dev_count(),
+            "policy_dev_cases_available": policy_cases_count,
             "test_split_sealed": True,
+            "policy_heldout_sealed": True,
             "llm": llm_config.safe_summary(),
             "budget": budget_status.to_dict(),
         }
 
 
 class ReviewUIRequestHandler(BaseHTTPRequestHandler):
-    """HTTP request handler for Week 2 review UI & dev extraction endpoints."""
+    """HTTP request handler for Week 3 review UI, policy check, confirmation, and audit log."""
 
     server: ReviewUIAppServer  # type: ignore[assignment]
 
@@ -293,11 +533,21 @@ class ReviewUIRequestHandler(BaseHTTPRequestHandler):
         raw = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
         self._send_bytes(raw, "application/json; charset=utf-8", status=status)
 
+    def _read_json_body(self) -> Dict[str, Any]:
+        length = int(self.headers.get("Content-Length", "0") or 0)
+        if length <= 0:
+            return {}
+        raw = self.rfile.read(min(length, 1024 * 1024)).decode("utf-8", errors="replace")
+        parsed = json.loads(raw)
+        if not isinstance(parsed, dict):
+            raise ValueError("JSON body must be an object.")
+        return parsed
+
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlsplit(self.path)
         path = parsed.path
 
-        if path.startswith("/api/test") or "heldout" in path.lower():
+        if _is_sealed_route(path):
             self._send_json(
                 {
                     "error": "sealed_split_forbidden",
@@ -332,6 +582,61 @@ class ReviewUIRequestHandler(BaseHTTPRequestHandler):
                 return
             catalog = load_catalog(raw_locale, i18n_dir=self.server.i18n_dir)
             self._send_json(catalog)
+            return
+
+        if path == "/api/reviewers":
+            reviewers = [
+                {
+                    "employee_id": emp.employee_id,
+                    "full_name": emp.full_name,
+                    "title": emp.title,
+                    "app_role": emp.app_role,
+                    "can_confirm_claims": emp.can_confirm_claims,
+                }
+                for emp in self.server.policy_engine.employees.list_reviewers()
+            ]
+            self._send_json({"reviewers": reviewers})
+            return
+
+        if path == "/api/policy-dev/cases":
+            self._send_json(self.server.list_policy_dev_cases())
+            return
+
+        m_pimg = _POLICY_IMAGE_RE.match(path)
+        if m_pimg:
+            case_id = m_pimg.group(1)
+            try:
+                working = self.server._get_working_policy_case(case_id)
+                sample = self.server.cord_loader.load_policy_dev_sample(working["cord_sample_id"])
+            except SealedSplitAccessError as exc:
+                self._send_json({"error": "sealed_split_forbidden", "message": str(exc)}, status=HTTPStatus.FORBIDDEN)
+                return
+            except (KeyError, IndexError, FileNotFoundError):
+                self._send_json({"error": "case_not_found"}, status=HTTPStatus.NOT_FOUND)
+                return
+            self._send_bytes(sample.image_bytes, sample.image_mime)
+            return
+
+        m_pcase = _POLICY_CASE_RE.match(path)
+        if m_pcase:
+            case_id = m_pcase.group(1)
+            try:
+                detail = self.server.get_policy_dev_case_detail(case_id)
+            except KeyError:
+                self._send_json({"error": "case_not_found"}, status=HTTPStatus.NOT_FOUND)
+                return
+            self._send_json(detail)
+            return
+
+        m_audit = _AUDIT_CLAIM_RE.match(path)
+        if m_audit:
+            claim_id = m_audit.group(1)
+            self._send_json(
+                {
+                    "claim_id": claim_id,
+                    "events": self.server.audit_log.query_by_claim(claim_id),
+                }
+            )
             return
 
         if path == "/api/dev/samples":
@@ -379,8 +684,24 @@ class ReviewUIRequestHandler(BaseHTTPRequestHandler):
         parsed = urlsplit(self.path)
         path = parsed.path
 
-        if path.startswith("/api/test") or "heldout" in path.lower():
+        if _is_sealed_route(path):
             self._send_json({"error": "sealed_split_forbidden"}, status=HTTPStatus.FORBIDDEN)
+            return
+
+        m_rev = _POLICY_REVIEW_RE.match(path)
+        if m_rev:
+            case_id = m_rev.group(1)
+            try:
+                body = self._read_json_body()
+            except (json.JSONDecodeError, ValueError) as exc:
+                self._send_json({"error": "invalid_json", "message": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+                return
+            try:
+                status, payload = self.server.submit_policy_dev_review(case_id, body)
+            except KeyError:
+                self._send_json({"error": "case_not_found"}, status=HTTPStatus.NOT_FOUND)
+                return
+            self._send_json(payload, status=status)
             return
 
         m_ext = _DEV_EXTRACT_RE.match(path)
@@ -412,25 +733,31 @@ def create_server(
     *,
     i18n_dir: Optional[Path] = None,
     usage_path: Path = DEFAULT_USAGE_PATH,
+    audit_log_path: Path = DEFAULT_AUDIT_LOG_PATH,
     environ: Optional[Mapping[str, str]] = None,
     default_locale: str = DEFAULT_LOCALE,
     data_dir: Path = DEFAULT_DATA_DIR,
     manifest_path: Path = DEFAULT_MANIFEST_PATH,
     results_dir: Path = DEFAULT_RESULTS_DIR,
+    policy_dev_path: Path = DEFAULT_POLICY_DEV_PATH,
     cord_loader: Optional[Any] = None,
     extractor_override: Optional[Any] = None,
+    policy_engine: Optional[PolicyEngine] = None,
 ) -> ReviewUIAppServer:
     return ReviewUIAppServer(
         (host, port),
         i18n_dir=i18n_dir,
         usage_path=usage_path,
+        audit_log_path=audit_log_path,
         environ=environ,
         default_locale=default_locale,
         data_dir=data_dir,
         manifest_path=manifest_path,
         results_dir=results_dir,
+        policy_dev_path=policy_dev_path,
         cord_loader=cord_loader,
         extractor_override=extractor_override,
+        policy_engine=policy_engine,
     )
 
 
@@ -439,7 +766,7 @@ def main() -> None:
     port = int(os.environ.get("APP_PORT", "8000"))
     default_locale = os.environ.get("APP_DEFAULT_LOCALE", DEFAULT_LOCALE)
     server = create_server(host=host, port=port, default_locale=default_locale)
-    print(f"expense-audit-agent Week 2 review UI listening on http://{host}:{port}")
+    print(f"expense-audit-agent Week 3 review UI listening on http://{host}:{port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -20,7 +20,7 @@
     },
     "extraction_fewshot_train_ids": [],
     "test_sealed": true,
-    "test_first_eval_timing": "TBD_USER_CONFIRMATION_WEEK4_OR_WEEK7",
+    "test_first_eval_timing": "WEEK7_ONLY_AFTER_USER_APPROVAL",
     "test_eval_runs": [],
     "unsealed_test_ids": [],
     "downloaded_at": "2026-12-22T23:18:36.059994-08:00",
@@ -251,6 +251,11 @@
       "timestamp": "2026-12-22T23:18:36.059994-08:00",
       "actor": "Antigravity",
       "note": "Week 2 direct file download completed (no dataset loader script executed); verified SHA-256 for all 6 CORD v2 Parquet files (800/100/100); sealed official test parquet (0444) and 35 policy-heldout IDs sampled strictly from train/dev."
+    },
+    {
+      "timestamp": "2026-12-22T23:40:00-08:00",
+      "actor": "Antigravity",
+      "note": "Week 3 policy lock: set test_first_eval_timing to WEEK7_ONLY_AFTER_USER_APPROVAL per user decision; official test and 35 policy-heldout remain sealed and untouched."
     }
   ]
 }

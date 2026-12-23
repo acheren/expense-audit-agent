@@ -4,8 +4,10 @@
   const STORAGE_KEY = "expense_audit_agent_locale";
   let currentCatalog = {};
   let lastHealth = null;
-  let lastSampleDetail = null;
-  let currentSampleIndex = null;
+  let currentMode = "policy-dev";
+  let currentItemId = null;
+  let lastDetail = null;
+  let reviewers = [];
 
   function lookupKey(obj, dotted) {
     return dotted.split(".").reduce(function (acc, part) {
@@ -19,6 +21,43 @@
   function t(dotted, fallback) {
     const v = lookupKey(currentCatalog, dotted);
     return typeof v === "string" ? v : fallback;
+  }
+
+  function clearChildren(el) {
+    while (el && el.firstChild) {
+      el.removeChild(el.firstChild);
+    }
+  }
+
+  function appendCell(tr, text, isMono) {
+    const td = document.createElement("td");
+    td.textContent = text === null || text === undefined || text === "" ? "—" : String(text);
+    if (isMono) {
+      td.className = "mono";
+    }
+    tr.appendChild(td);
+  }
+
+  function setError(msg) {
+    const el = document.getElementById("extract-error");
+    if (!el) return;
+    if (msg) {
+      el.textContent = msg;
+      el.hidden = false;
+    } else {
+      el.hidden = true;
+    }
+  }
+
+  function setSuccess(msg) {
+    const el = document.getElementById("action-success");
+    if (!el) return;
+    if (msg) {
+      el.textContent = msg;
+      el.hidden = false;
+    } else {
+      el.hidden = true;
+    }
   }
 
   function applyTranslations(catalog, locale) {
@@ -39,17 +78,22 @@
       btn.setAttribute("aria-pressed", String(isActive));
     });
 
-    const imgEl = document.getElementById("receipt-img");
-    if (imgEl) {
-      imgEl.alt = t("review.image_alt", "Original receipt image");
+    const reasonBox = document.getElementById("review-reason");
+    if (reasonBox) {
+      reasonBox.placeholder = t("policy_ui.reason_placeholder", "");
     }
 
     if (lastHealth) {
       renderHealth(lastHealth);
     }
-    if (lastSampleDetail) {
-      renderSampleDetail(lastSampleDetail);
+    if (lastDetail) {
+      if (currentMode === "policy-dev") {
+        renderPolicyDevDetail(lastDetail);
+      } else {
+        renderDevSampleDetail(lastDetail);
+      }
     }
+    updateActorPermissions();
   }
 
   function renderHealth(data) {
@@ -92,45 +136,287 @@
     }
   }
 
-  function clearChildren(el) {
-    while (el && el.firstChild) {
-      el.removeChild(el.firstChild);
+  function updateActorPermissions() {
+    const actorSelect = document.getElementById("actor-select");
+    const readonlyBanner = document.getElementById("readonly-warning");
+    const btns = ["btn-approve", "btn-reject", "btn-edit"].map(function (id) {
+      return document.getElementById(id);
+    });
+    if (!actorSelect) return;
+    const selected = reviewers.find(function (r) {
+      return r.employee_id === actorSelect.value;
+    });
+    const canConfirm = !selected || Boolean(selected.can_confirm_claims);
+    if (readonlyBanner) {
+      readonlyBanner.hidden = canConfirm;
     }
+    btns.forEach(function (btn) {
+      if (btn) btn.disabled = !canConfirm || currentMode !== "policy-dev";
+    });
   }
 
-  function appendCell(tr, text, isMono) {
-    const td = document.createElement("td");
-    td.textContent = text === null || text === undefined || text === "" ? "—" : String(text);
-    if (isMono) {
-      td.className = "mono";
-    }
-    tr.appendChild(td);
-  }
-
-  function renderSampleDetail(detail) {
-    lastSampleDetail = detail;
+  function renderReceiptImage(imageUrl, labelId) {
     const imgEl = document.getElementById("receipt-img");
     const emptyImg = document.getElementById("receipt-empty-msg");
-    const extractEmpty = document.getElementById("extract-empty");
-    const extractDetails = document.getElementById("extract-details");
-    const sourceBadge = document.getElementById("extract-source-badge");
-    const errEl = document.getElementById("extract-error");
-
-    if (errEl) {
-      if (detail && detail.error) {
-        errEl.textContent = t("review.extract_error_prefix", "Extraction failed: ") + detail.error;
-        errEl.hidden = false;
-      } else {
-        errEl.hidden = true;
-      }
-    }
-
-    if (detail && detail.image_url && imgEl && emptyImg) {
-      imgEl.src = detail.image_url;
-      imgEl.alt = t("review.image_alt", "Original receipt image") + " (" + detail.sample_id + ")";
+    if (imageUrl && imgEl && emptyImg) {
+      imgEl.src = imageUrl;
+      imgEl.alt = t("review.image_alt", "Original receipt image") + " (" + labelId + ")";
       imgEl.hidden = false;
       emptyImg.hidden = true;
     }
+  }
+
+  function renderLineItems(items) {
+    const itemsTbody = document.getElementById("items-tbody");
+    clearChildren(itemsTbody);
+    if (!Array.isArray(items) || items.length === 0) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 4;
+      td.textContent = t("review.no_line_items", "No line items.");
+      tr.appendChild(td);
+      itemsTbody.appendChild(tr);
+      return;
+    }
+    items.forEach(function (it) {
+      const tr = document.createElement("tr");
+      appendCell(tr, it.name, false);
+      appendCell(tr, it.quantity || it.quantity_raw, true);
+      appendCell(tr, it.unit_price || it.unit_price_raw, true);
+      appendCell(tr, it.line_total || it.line_total_raw, true);
+      itemsTbody.appendChild(tr);
+    });
+  }
+
+  function renderPolicyAudit(auditResult, auditTimeline) {
+    const emptyEl = document.getElementById("policy-empty");
+    const detailsEl = document.getElementById("policy-details");
+    const decisionEmpty = document.getElementById("decision-empty");
+    const decisionWork = document.getElementById("decision-workspace");
+
+    if (!auditResult) {
+      if (emptyEl) emptyEl.hidden = false;
+      if (detailsEl) detailsEl.hidden = true;
+      if (decisionEmpty) decisionEmpty.hidden = false;
+      if (decisionWork) decisionWork.hidden = true;
+      return;
+    }
+
+    if (emptyEl) emptyEl.hidden = true;
+    if (detailsEl) detailsEl.hidden = false;
+    if (decisionEmpty) decisionEmpty.hidden = true;
+    if (decisionWork) decisionWork.hidden = false;
+
+    const decPill = document.getElementById("policy-decision-pill");
+    const riskPill = document.getElementById("policy-risk-pill");
+    const hitCount = document.getElementById("policy-hit-count");
+
+    if (decPill) {
+      decPill.className = "pill";
+      if (auditResult.decision === "reject") {
+        decPill.classList.add("pill-danger");
+        decPill.textContent = t("policy_ui.decision_reject", "REJECT");
+      } else if (auditResult.decision === "flag") {
+        decPill.classList.add("pill-warn");
+        decPill.textContent = t("policy_ui.decision_flag", "FLAG");
+      } else {
+        decPill.classList.add("pill-ok");
+        decPill.textContent = t("policy_ui.decision_approve", "APPROVE");
+      }
+    }
+
+    if (riskPill) {
+      riskPill.className = "pill";
+      if (auditResult.risk_level === "high") {
+        riskPill.classList.add("pill-danger");
+        riskPill.textContent = t("policy_ui.risk_high", "High");
+      } else if (auditResult.risk_level === "medium") {
+        riskPill.classList.add("pill-warn");
+        riskPill.textContent = t("policy_ui.risk_medium", "Medium");
+      } else {
+        riskPill.classList.add("pill-ok");
+        riskPill.textContent = t("policy_ui.risk_low", "Low");
+      }
+    }
+
+    const findings = Array.isArray(auditResult.findings) ? auditResult.findings : [];
+    if (hitCount) {
+      hitCount.textContent = String(findings.length);
+    }
+
+    const listEl = document.getElementById("policy-findings-list");
+    clearChildren(listEl);
+    if (findings.length === 0) {
+      const p = document.createElement("p");
+      p.className = "panel-body";
+      p.textContent = t("policy_ui.no_findings", "No policy violations triggered.");
+      listEl.appendChild(p);
+    } else {
+      findings.forEach(function (f) {
+        const card = document.createElement("div");
+        card.className = "finding-card" + (f.outcome === "RECOMMEND_VIOLATION" ? " violation" : "");
+
+        const header = document.createElement("div");
+        header.className = "finding-header";
+
+        const pill = document.createElement("span");
+        pill.className = "pill " + (f.outcome === "RECOMMEND_VIOLATION" ? "pill-danger" : "pill-warn");
+        pill.textContent =
+          f.outcome === "RECOMMEND_VIOLATION"
+            ? t("policy_ui.outcome_violation", "VIOLATION")
+            : t("policy_ui.outcome_review", "REVIEW");
+        header.appendChild(pill);
+
+        const cid = document.createElement("span");
+        cid.className = "badge badge-accent mono";
+        cid.textContent = f.clause_id;
+        header.appendChild(cid);
+
+        const title = document.createElement("strong");
+        title.textContent = f.clause_title;
+        header.appendChild(title);
+        card.appendChild(header);
+
+        const msg = document.createElement("p");
+        msg.style.margin = "0.2rem 0";
+        msg.textContent = f.message;
+        card.appendChild(msg);
+
+        const excerpt = document.createElement("div");
+        excerpt.className = "finding-excerpt";
+        excerpt.textContent = t("policy_ui.excerpt_label", "Excerpt") + ": " + f.clause_excerpt;
+        card.appendChild(excerpt);
+
+        const ev = document.createElement("div");
+        ev.className = "finding-evidence mono";
+        ev.textContent = t("policy_ui.evidence_label", "Evidence") + ": " + JSON.stringify(f.evidence);
+        card.appendChild(ev);
+
+        listEl.appendChild(card);
+      });
+    }
+
+    const draftBox = document.getElementById("draft-preview-json");
+    if (draftBox) {
+      draftBox.textContent = JSON.stringify(auditResult.erp_draft_preview, null, 2);
+    }
+
+    const auditEmpty = document.getElementById("audit-empty");
+    const auditTable = document.getElementById("audit-table");
+    const auditTbody = document.getElementById("audit-tbody");
+    clearChildren(auditTbody);
+    const events = Array.isArray(auditTimeline) ? auditTimeline : [];
+    if (events.length === 0) {
+      if (auditEmpty) auditEmpty.hidden = false;
+      if (auditTable) auditTable.hidden = true;
+    } else {
+      if (auditEmpty) auditEmpty.hidden = true;
+      if (auditTable) auditTable.hidden = false;
+      events.forEach(function (ev) {
+        const tr = document.createElement("tr");
+        appendCell(tr, ev.timestamp, true);
+        appendCell(tr, ev.actor_id + " (" + ev.actor_role + ")", false);
+        appendCell(tr, ev.human_action || ev.event_type, true);
+        appendCell(tr, ev.decision || "—", true);
+        const clauses = (ev.triggered_clauses || [])
+          .map(function (c) {
+            return c.clause_id;
+          })
+          .join(", ");
+        const detailTxt = (ev.reason ? ev.reason : "—") + (clauses ? " [" + clauses + "]" : "");
+        appendCell(tr, detailTxt, false);
+        auditTbody.appendChild(tr);
+      });
+    }
+  }
+
+  function populateEditForm(receipt, claim) {
+    const setVal = function (id, val) {
+      const el = document.getElementById(id);
+      if (el) el.value = val === null || val === undefined ? "" : String(val);
+    };
+    setVal("edit-merchant", receipt.merchant_raw || receipt.merchant || "");
+    setVal("edit-date", receipt.date || receipt.date_raw || "");
+    setVal("edit-total", receipt.total || receipt.total_raw || "");
+    setVal("edit-currency", receipt.currency || receipt.currency_raw || "IDR");
+    setVal("edit-category", claim.category || "MEALS");
+    setVal("edit-claimed-amount", claim.claimed_amount || "");
+    setVal("edit-pre-approval", claim.pre_approval_code || "");
+    setVal("edit-purpose", claim.business_purpose || "");
+  }
+
+  function renderPolicyDevDetail(detail) {
+    lastDetail = detail;
+    renderReceiptImage(detail.image_url, detail.case_id + " / " + detail.cord_sample_id);
+
+    const extractEmpty = document.getElementById("extract-empty");
+    const extractDetails = document.getElementById("extract-details");
+    const sourceBadge = document.getElementById("extract-source-badge");
+    if (extractEmpty) extractEmpty.hidden = true;
+    if (extractDetails) extractDetails.hidden = false;
+    if (sourceBadge) sourceBadge.textContent = t("review.source_policy_dev", "policy-dev");
+
+    const r = detail.receipt || {};
+    const c = detail.claim_context || {};
+    const a = detail.audit_result || {};
+    const amts = a.amounts_sgd || {};
+    const emp = a.employee || {};
+
+    const rows = [
+      ["review.employee", emp.full_name ? emp.employee_id + " · " + emp.full_name : c.employee_id, emp.status || "unknown"],
+      ["review.department", emp.department || "—", emp.cost_center || "—"],
+      ["review.category", c.category, detail.scenario_tag],
+      ["review.merchant", r.merchant, r.merchant_raw],
+      ["review.date", r.date, r.date_raw],
+      ["review.submission_date", c.submission_date, c.late_waiver_code || "—"],
+      ["review.currency", r.currency, r.currency_raw],
+      ["review.subtotal", r.subtotal, r.subtotal_raw],
+      ["review.tax", r.tax, r.tax_raw],
+      ["review.total", r.total + (amts.receipt_total_sgd ? " (SGD " + amts.receipt_total_sgd + ")" : ""), r.total_raw],
+      ["review.claimed_amount", c.claimed_amount + " " + (c.claimed_currency || "") + (amts.claimed_amount_sgd ? " (SGD " + amts.claimed_amount_sgd + ")" : ""), "attendees=" + (c.attendee_count || 1)],
+      ["review.pre_approval_code", c.pre_approval_code || c.late_waiver_code || "—", c.client_organization || "—"],
+      ["review.business_purpose", c.business_purpose, c.notes || "—"],
+    ];
+
+    const fieldsTbody = document.getElementById("fields-tbody");
+    clearChildren(fieldsTbody);
+    rows.forEach(function (row) {
+      const tr = document.createElement("tr");
+      appendCell(tr, t(row[0], row[0]), false);
+      appendCell(tr, row[1], true);
+      appendCell(tr, row[2], false);
+      fieldsTbody.appendChild(tr);
+    });
+
+    renderLineItems(r.line_items || []);
+
+    const obsBar = document.getElementById("obs-bar");
+    clearChildren(obsBar);
+    [
+      "claim_id: " + detail.case_id,
+      "cord_id: " + detail.cord_sample_id,
+      "policy: " + (a.policy_version || "policy-v0.1"),
+      "cost: $0.00 (deterministic)",
+    ].forEach(function (txt) {
+      const span = document.createElement("span");
+      span.className = "obs-chip mono";
+      span.textContent = txt;
+      obsBar.appendChild(span);
+    });
+
+    populateEditForm(r, c);
+    renderPolicyAudit(a, detail.audit_timeline || []);
+    updateActorPermissions();
+  }
+
+  function renderDevSampleDetail(detail) {
+    lastDetail = detail;
+    renderReceiptImage(detail.image_url, detail.sample_id);
+    renderPolicyAudit(null, []);
+
+    const extractEmpty = document.getElementById("extract-empty");
+    const extractDetails = document.getElementById("extract-details");
+    const sourceBadge = document.getElementById("extract-source-badge");
 
     const pred = detail && detail.prediction;
     if (!pred) {
@@ -138,30 +424,19 @@
         extractEmpty.textContent = t("review.no_extraction", "No extraction result yet.");
         extractEmpty.hidden = false;
       }
-      if (extractDetails) {
-        extractDetails.hidden = true;
-      }
-      if (sourceBadge) {
-        sourceBadge.textContent = t("panels.extract_badge", "Week 2");
-      }
+      if (extractDetails) extractDetails.hidden = true;
       return;
     }
 
-    if (extractEmpty) {
-      extractEmpty.hidden = true;
-    }
-    if (extractDetails) {
-      extractDetails.hidden = false;
-    }
+    if (extractEmpty) extractEmpty.hidden = true;
+    if (extractDetails) extractDetails.hidden = false;
     if (sourceBadge) {
       sourceBadge.textContent =
-        detail.source === "live"
-          ? t("review.source_live", "Live")
-          : t("review.source_cached", "Cached");
+        detail.source === "live" ? t("review.source_live", "Live") : t("review.source_cached", "Cached");
     }
 
     const evidence = pred.evidence || {};
-    const fieldRows = [
+    const rows = [
       ["review.merchant", pred.merchant, pred.merchant_raw || evidence.merchant_text],
       ["review.date", pred.date, pred.date_raw || evidence.date_text],
       ["review.currency", pred.currency, pred.currency_raw],
@@ -172,138 +447,180 @@
       ["review.total", pred.total, pred.total_raw || evidence.total_text],
       ["review.confidence", pred.confidence, pred.prompt_version],
     ];
-
     const fieldsTbody = document.getElementById("fields-tbody");
     clearChildren(fieldsTbody);
-    fieldRows.forEach(function (row) {
+    rows.forEach(function (row) {
       const tr = document.createElement("tr");
       appendCell(tr, t(row[0], row[0]), false);
       appendCell(tr, row[1], true);
       appendCell(tr, row[2], false);
       fieldsTbody.appendChild(tr);
     });
-
-    const itemsTbody = document.getElementById("items-tbody");
-    clearChildren(itemsTbody);
-    const items = Array.isArray(pred.line_items) ? pred.line_items : [];
-    if (items.length === 0) {
-      const tr = document.createElement("tr");
-      const td = document.createElement("td");
-      td.colSpan = 4;
-      td.textContent = t("review.no_line_items", "No line items extracted.");
-      tr.appendChild(td);
-      itemsTbody.appendChild(tr);
-    } else {
-      items.forEach(function (it) {
-        const tr = document.createElement("tr");
-        appendCell(tr, it.name, false);
-        appendCell(tr, it.quantity || it.quantity_raw, true);
-        appendCell(tr, it.unit_price || it.unit_price_raw, true);
-        appendCell(tr, it.line_total || it.line_total_raw, true);
-        itemsTbody.appendChild(tr);
-      });
-    }
+    renderLineItems(pred.line_items || []);
 
     const obsBar = document.getElementById("obs-bar");
     clearChildren(obsBar);
-    const chips = [
+    [
       t("review.obs_model", "Model") + ": " + (pred.model || "—"),
       t("review.obs_latency", "Latency") + ": " + (pred.latency_ms || 0) + " ms",
       t("review.obs_tokens", "Tokens") + ": " + (pred.prompt_tokens || 0) + " / " + (pred.completion_tokens || 0),
       t("review.obs_cost", "Cost (USD)") + ": $" + Number(pred.cost_usd || 0).toFixed(6),
-    ];
-    chips.forEach(function (text) {
+    ].forEach(function (txt) {
       const span = document.createElement("span");
       span.className = "obs-chip mono";
-      span.textContent = text;
+      span.textContent = txt;
       obsBar.appendChild(span);
     });
   }
 
-  async function loadSample(index) {
-    currentSampleIndex = index;
-    try {
-      const resp = await fetch("/api/dev/samples/" + encodeURIComponent(index));
-      if (!resp.ok) {
-        return;
-      }
-      const detail = await resp.json();
-      renderSampleDetail(detail);
-    } catch (_err) {
-      // Keep UI responsive if request fails.
+  async function loadSelectedItem(itemId) {
+    currentItemId = itemId;
+    setError("");
+    setSuccess("");
+    const url =
+      currentMode === "policy-dev"
+        ? "/api/policy-dev/cases/" + encodeURIComponent(itemId)
+        : "/api/dev/samples/" + encodeURIComponent(itemId);
+    const resp = await fetch(url);
+    if (!resp.ok) return;
+    const detail = await resp.json();
+    if (currentMode === "policy-dev") {
+      renderPolicyDevDetail(detail);
+    } else {
+      renderDevSampleDetail(detail);
     }
   }
 
-  async function loadSampleList() {
+  async function loadItemList() {
     const select = document.getElementById("sample-select");
     const extractBtn = document.getElementById("extract-btn");
-    if (!select) {
+    if (!select) return;
+    if (extractBtn) extractBtn.hidden = currentMode !== "dev";
+
+    const url = currentMode === "policy-dev" ? "/api/policy-dev/cases" : "/api/dev/samples";
+    const resp = await fetch(url);
+    if (!resp.ok) return;
+    const data = await resp.json();
+    clearChildren(select);
+
+    const list = currentMode === "policy-dev" ? data.cases || [] : data.samples || [];
+    if (list.length === 0) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = t("review.no_samples", "No samples.");
+      select.appendChild(opt);
       return;
     }
-    try {
-      const resp = await fetch("/api/dev/samples");
-      if (!resp.ok) {
-        return;
+
+    list.forEach(function (item) {
+      const opt = document.createElement("option");
+      if (currentMode === "policy-dev") {
+        opt.value = item.case_id;
+        opt.textContent =
+          item.case_id + " [" + item.decision.toUpperCase() + "] · " + item.scenario_tag;
+      } else {
+        opt.value = String(item.index);
+        opt.textContent = item.sample_id + (item.has_extraction ? " ✓" : "");
       }
-      const data = await resp.json();
-      clearChildren(select);
-      const samples = Array.isArray(data.samples) ? data.samples : [];
-      if (samples.length === 0) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = t("review.no_samples", "No local CORD v2 dev samples.");
-        select.appendChild(opt);
-        if (extractBtn) {
-          extractBtn.disabled = true;
-        }
-        return;
-      }
-      samples.forEach(function (s) {
-        const opt = document.createElement("option");
-        opt.value = String(s.index);
-        opt.textContent = s.sample_id + (s.has_extraction ? " ✓" : "");
-        select.appendChild(opt);
-      });
-      if (extractBtn) {
-        extractBtn.disabled = false;
-      }
-      await loadSample(samples[0].index);
-    } catch (_err) {
-      // Ignore network hiccups.
+      select.appendChild(opt);
+    });
+
+    await loadSelectedItem(select.value);
+  }
+
+  async function loadReviewers() {
+    const select = document.getElementById("actor-select");
+    if (!select) return;
+    const resp = await fetch("/api/reviewers");
+    if (!resp.ok) return;
+    const data = await resp.json();
+    reviewers = data.reviewers || [];
+    clearChildren(select);
+    reviewers.forEach(function (r) {
+      const opt = document.createElement("option");
+      opt.value = r.employee_id;
+      opt.textContent = r.employee_id + " · " + r.full_name + " (" + r.app_role + ")";
+      select.appendChild(opt);
+    });
+    updateActorPermissions();
+  }
+
+  async function submitHumanAction(action) {
+    if (currentMode !== "policy-dev" || !currentItemId) return;
+    setError("");
+    setSuccess("");
+
+    const actorSelect = document.getElementById("actor-select");
+    const reasonEl = document.getElementById("review-reason");
+    const reason = reasonEl ? reasonEl.value.trim() : "";
+
+    if ((action === "reject" || action === "edit") && !reason) {
+      setError(t("policy_ui.reason_required_err", "Reason is required."));
+      return;
     }
+
+    const payload = {
+      action: action,
+      actor_id: actorSelect ? actorSelect.value : "LG-EMP-001",
+      reason: reason,
+    };
+
+    if (action === "edit") {
+      payload.edits = {
+        merchant: document.getElementById("edit-merchant").value,
+        date: document.getElementById("edit-date").value,
+        total: document.getElementById("edit-total").value,
+        currency: document.getElementById("edit-currency").value,
+        category: document.getElementById("edit-category").value,
+        claimed_amount: document.getElementById("edit-claimed-amount").value,
+        pre_approval_code: document.getElementById("edit-pre-approval").value,
+        business_purpose: document.getElementById("edit-purpose").value,
+      };
+    }
+
+    const resp = await fetch(
+      "/api/policy-dev/cases/" + encodeURIComponent(currentItemId) + "/review",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }
+    );
+    const data = await resp.json();
+    if (!resp.ok) {
+      setError(t("review.extract_error_prefix", "Error: ") + (data.message || data.error));
+      return;
+    }
+    renderPolicyDevDetail(data);
+    if (reasonEl) reasonEl.value = "";
+    const ev = data.last_audit_event || {};
+    setSuccess(
+      t("policy_ui.action_saved_prefix", "Saved: ") +
+        action.toUpperCase() +
+        " (" +
+        (ev.request_id || ev.event_id || "ok") +
+        ")"
+    );
   }
 
   async function triggerLiveExtraction() {
-    if (currentSampleIndex === null) {
-      return;
-    }
+    if (currentMode !== "dev" || currentItemId === null) return;
+    setError("");
     const btn = document.getElementById("extract-btn");
-    const errEl = document.getElementById("extract-error");
-    if (errEl) {
-      errEl.hidden = true;
-    }
     if (btn) {
       btn.disabled = true;
       btn.textContent = t("review.extracting", "Extracting...");
     }
     try {
-      const resp = await fetch("/api/dev/samples/" + encodeURIComponent(currentSampleIndex) + "/extract", {
+      const resp = await fetch("/api/dev/samples/" + encodeURIComponent(currentItemId) + "/extract", {
         method: "POST",
       });
       const payload = await resp.json();
       if (!resp.ok) {
-        if (errEl) {
-          errEl.textContent = t("review.extract_error_prefix", "Extraction failed: ") + (payload.message || payload.error);
-          errEl.hidden = false;
-        }
+        setError(t("review.extract_error_prefix", "Error: ") + (payload.message || payload.error));
       } else {
-        renderSampleDetail(payload);
+        renderDevSampleDetail(payload);
         await loadHealth();
-      }
-    } catch (err) {
-      if (errEl) {
-        errEl.textContent = t("review.extract_error_prefix", "Extraction failed: ") + String(err);
-        errEl.hidden = false;
       }
     } finally {
       if (btn) {
@@ -315,9 +632,7 @@
 
   async function setLocale(locale, persist) {
     const response = await fetch("/api/i18n/" + encodeURIComponent(locale));
-    if (!response.ok) {
-      return;
-    }
+    if (!response.ok) return;
     const catalog = await response.json();
     applyTranslations(catalog, locale);
     if (persist) {
@@ -335,11 +650,8 @@
   async function loadHealth() {
     try {
       const response = await fetch("/health");
-      if (!response.ok) {
-        throw new Error("health request failed");
-      }
-      const data = await response.json();
-      renderHealth(data);
+      if (!response.ok) throw new Error("health failed");
+      renderHealth(await response.json());
     } catch (_err) {
       renderHealth({ status: "error" });
     }
@@ -349,25 +661,39 @@
     document.querySelectorAll("[data-locale-btn]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const locale = btn.getAttribute("data-locale-btn");
-        if (locale) {
-          setLocale(locale, true);
-        }
+        if (locale) setLocale(locale, true);
       });
     });
 
-    const select = document.getElementById("sample-select");
-    if (select) {
-      select.addEventListener("change", function () {
-        if (select.value !== "") {
-          loadSample(Number(select.value));
-        }
+    const modeSelect = document.getElementById("mode-select");
+    if (modeSelect) {
+      modeSelect.addEventListener("change", function () {
+        currentMode = modeSelect.value;
+        loadItemList();
       });
     }
 
-    const btn = document.getElementById("extract-btn");
-    if (btn) {
-      btn.addEventListener("click", triggerLiveExtraction);
+    const sampleSelect = document.getElementById("sample-select");
+    if (sampleSelect) {
+      sampleSelect.addEventListener("change", function () {
+        if (sampleSelect.value !== "") loadSelectedItem(sampleSelect.value);
+      });
     }
+
+    const actorSelect = document.getElementById("actor-select");
+    if (actorSelect) {
+      actorSelect.addEventListener("change", updateActorPermissions);
+    }
+
+    const extBtn = document.getElementById("extract-btn");
+    if (extBtn) extBtn.addEventListener("click", triggerLiveExtraction);
+
+    const btnApprove = document.getElementById("btn-approve");
+    if (btnApprove) btnApprove.addEventListener("click", function () { submitHumanAction("approve"); });
+    const btnReject = document.getElementById("btn-reject");
+    if (btnReject) btnReject.addEventListener("click", function () { submitHumanAction("reject"); });
+    const btnEdit = document.getElementById("btn-edit");
+    if (btnEdit) btnEdit.addEventListener("click", function () { submitHumanAction("edit"); });
 
     const params = new URLSearchParams(window.location.search);
     const urlLang = params.get("lang");
@@ -387,6 +713,7 @@
 
     setLocale(initialLocale, false)
       .then(loadHealth)
-      .then(loadSampleList);
+      .then(loadReviewers)
+      .then(loadItemList);
   });
 })();

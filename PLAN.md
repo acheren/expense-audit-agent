@@ -94,3 +94,10 @@
 - 没做完 / 卡住：无阻塞；官方 `test` 与 `policy-heldout` 全程未触碰；Docker 与 ERP 仍按计划留至第 5 周。
 - 决定及理由：在 `.venv` 中仅新增 `pyarrow==27.0.0`（读 Parquet，标准库无实现）、`pillow==13.0.0`（内存缩放压缩最大达 11.98 MB 的 PNG 小票，标准库无图像编解码）与 `pytest==9.2.0`（用户指定测试框架），否决引入 `datasets` 加载器与厂商专用 SDK 以遵守红线；在 `dev-v0.1` 发现 6 条空 `content`/截断失败后仅对客户端补充空响应重试及 `max_tokens=2048` 产出 `dev-v0.2`（保留两版结果对照）；`.gitignore` 中 `data/` 改为根锚定 `/data/` 以避免误忽略 `src/expense_audit_agent/data/` 同时确保 `/data/` 仍 100% 忽略。
 - 下一步 / 建议谁接：进入第 3 周（制度检查引擎、确定性工具、65 条 `policy-dev` 合成合规标注、审计日志与双语人工确认界面），由 Antigravity 或其他编码 agent 接手。
+
+
+### 2026-12-22 23:54 PT · Antigravity
+- 做了：完成第 3 周全部交付——按 append-only 更新 `eval/splits/split-manifest.json`（`test_first_eval_timing` 锁定为 `WEEK7_ONLY_AFTER_USER_APPROVAL`）；实现纯确定性制度检查引擎与工具 `src/expense_audit_agent/policy/{catalog,tools,engine}.py`（覆盖 `policy-v0.1` 全部 30 条冻结条款原文摘录、附录 A 固定汇率、金额/勾稽/禁报品目/黑名单/重复检测/提示注入护栏及仅 `docstatus=0` 的 ERP Draft 预览）；基于锁定 65 条 `policy-dev` 生成 100% 虚构合成标注 `eval/policy_dev/policy-dev-v0.1.json` 并跑出可重复评测报告 `eval/results/policy-dev-v0.1.{json,md}`（三分类准确率 `98.46%`、违规 F1 `98.31%`、条款引用 Micro F1 `98.08%`、有效出处率 `100%`，含 2 条诚实的混合语义边界漏报）；实现追加写 JSONL 审计日志 `src/expense_audit_agent/obs/audit_log.py`（存 `.local/audit-log.jsonl` 含脱敏）；升级双语复核 UI 与 `i18n/{en,zh-CN}.json` 打通无 ERP 全流程人工确认（批准/驳回/改字段重跑规则、Draft 预览、审计时间线、只读角色与封存集 403 硬拦截）；`pytest` 56/56 通过，本周 API 额外花费 `$0.00`，零新增依赖，并在本地 `main` 提交。
+- 没做完 / 卡住：无阻塞；官方 `test` 与 35 条 `policy-heldout` 哈希校验均完好且全程未触碰；Docker 与 ERP 仍留至第 5 周。
+- 决定及理由：第 3 周规则检查保持纯确定性 Decimal 算术与冻结条款精准映射（零 LLM 算术或编造条款号），并在 `policy-dev` 中有意保留 2 条混合语义边界案例（`DEPT02` 简写代码与 `MAKOLI` 韩式米酒），否决用硬编码特例刷到 100% 以便在第 4 周真实对比纯提示词/混合基线；复核 UI 延续零 Node 静态页方案且仅对 `policy-dev` 内存副本应用编辑，确保磁盘金标准不可变且零新增包。
+- 下一步 / 建议谁接：进入第 4 周（提示注入红队用例集、日志脱敏核验、满 10 美元预算停跑演练、纯提示词基线及全文 vs 检索对比评测脚手架，继续隔离 `test` 与 `policy-heldout`），由 Antigravity 或其他编码 agent 接手。

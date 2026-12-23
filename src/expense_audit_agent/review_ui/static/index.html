@@ -53,14 +53,25 @@
       </div>
     </section>
 
-    <section class="toolbar-card" aria-label="Receipt selector">
+    <section class="toolbar-card" aria-label="Workspace controls">
       <div class="toolbar-row">
+        <label for="mode-select" class="toolbar-label" data-i18n="review.mode_label">__REVIEW_MODE_LABEL__</label>
+        <select id="mode-select" class="sample-select">
+          <option value="policy-dev" data-i18n="review.mode_policy_dev">policy-dev (65 synthetic claims)</option>
+          <option value="dev" data-i18n="review.mode_dev">CORD v2 dev (100 extraction samples)</option>
+        </select>
+
         <label for="sample-select" class="toolbar-label" data-i18n="review.sample_label">__REVIEW_SAMPLE_LABEL__</label>
         <select id="sample-select" class="sample-select"></select>
-        <button type="button" id="extract-btn" class="primary-btn" data-i18n="review.extract_button">__REVIEW_EXTRACT_BUTTON__</button>
+
+        <label for="actor-select" class="toolbar-label" data-i18n="review.actor_label">__REVIEW_ACTOR_LABEL__</label>
+        <select id="actor-select" class="sample-select"></select>
+
+        <button type="button" id="extract-btn" class="primary-btn" data-i18n="review.extract_button" hidden>__REVIEW_EXTRACT_BUTTON__</button>
       </div>
       <p class="toolbar-note" data-i18n="review.sealed_notice">__REVIEW_SEALED_NOTICE__</p>
       <p id="extract-error" class="error-banner" hidden></p>
+      <p id="action-success" class="success-banner" hidden></p>
     </section>
 
     <section class="review-split" aria-label="Original receipt and structured extraction">
@@ -86,14 +97,14 @@
             <thead>
               <tr>
                 <th data-i18n="review.field_col">Field</th>
-                <th data-i18n="review.normalized_col">Normalized</th>
-                <th data-i18n="review.raw_col">Raw / Evidence</th>
+                <th data-i18n="review.normalized_col">Normalized / Converted</th>
+                <th data-i18n="review.raw_col">Raw / Context</th>
               </tr>
             </thead>
             <tbody id="fields-tbody"></tbody>
           </table>
 
-          <h4 class="sub-heading" data-i18n="review.line_items_heading">Extracted Line Items</h4>
+          <h4 class="sub-heading" data-i18n="review.line_items_heading">Receipt Line Items</h4>
           <table class="data-table">
             <thead>
               <tr>
@@ -106,28 +117,118 @@
             <tbody id="items-tbody"></tbody>
           </table>
 
-          <h4 class="sub-heading" data-i18n="review.obs_heading">Call Observability</h4>
+          <h4 class="sub-heading" data-i18n="review.obs_heading">Observability</h4>
           <div id="obs-bar" class="obs-grid"></div>
         </div>
       </article>
     </section>
 
-    <section class="workspace-grid" aria-label="Upcoming milestone placeholders">
-      <article class="panel">
-        <div class="panel-header">
-          <h3 data-i18n="panels.policy_title">__PANELS_POLICY_TITLE__</h3>
-          <span class="badge badge-muted" data-i18n="panels.policy_badge">__PANELS_POLICY_BADGE__</span>
+    <section class="panel" id="policy-panel" aria-label="Deterministic policy check">
+      <div class="panel-header">
+        <h3 data-i18n="panels.policy_title">__PANELS_POLICY_TITLE__</h3>
+        <span class="badge badge-accent" data-i18n="panels.policy_badge">__PANELS_POLICY_BADGE__</span>
+      </div>
+      <p id="policy-empty" class="panel-body" data-i18n="panels.policy_placeholder">__PANELS_POLICY_PLACEHOLDER__</p>
+      <div id="policy-details" hidden>
+        <div class="policy-summary-bar">
+          <div class="metric">
+            <span class="metric-label" data-i18n="policy_ui.decision_label">Advisory Decision</span>
+            <span id="policy-decision-pill" class="pill pill-ok">—</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label" data-i18n="policy_ui.risk_label">Risk Level</span>
+            <span id="policy-risk-pill" class="pill pill-ok">—</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label" data-i18n="policy_ui.clauses_hit_label">Triggered Clauses</span>
+            <span id="policy-hit-count" class="metric-value mono">0</span>
+          </div>
         </div>
-        <p class="panel-body" data-i18n="panels.policy_placeholder">__PANELS_POLICY_PLACEHOLDER__</p>
-      </article>
+        <div id="policy-findings-list" class="findings-list"></div>
+      </div>
+    </section>
 
-      <article class="panel">
-        <div class="panel-header">
-          <h3 data-i18n="panels.decision_title">__PANELS_DECISION_TITLE__</h3>
-          <span class="badge badge-muted" data-i18n="panels.decision_badge">__PANELS_DECISION_BADGE__</span>
+    <section class="panel" id="confirmation-panel" aria-label="Human confirmation gate and audit trail">
+      <div class="panel-header">
+        <h3 data-i18n="panels.decision_title">__PANELS_DECISION_TITLE__</h3>
+        <span class="badge badge-fictional" data-i18n="panels.decision_badge">__PANELS_DECISION_BADGE__</span>
+      </div>
+      <p id="decision-empty" class="panel-body" data-i18n="panels.decision_placeholder">__PANELS_DECISION_PLACEHOLDER__</p>
+      <div id="decision-workspace" hidden>
+        <p id="readonly-warning" class="warn-banner" data-i18n="policy_ui.readonly_notice" hidden></p>
+
+        <h4 class="sub-heading" data-i18n="policy_ui.edit_heading">Editable Fields</h4>
+        <div class="edit-grid">
+          <label class="edit-field">
+            <span data-i18n="review.merchant">Merchant</span>
+            <input type="text" id="edit-merchant" />
+          </label>
+          <label class="edit-field">
+            <span data-i18n="review.date">Date</span>
+            <input type="text" id="edit-date" />
+          </label>
+          <label class="edit-field">
+            <span data-i18n="review.total">Total</span>
+            <input type="text" id="edit-total" />
+          </label>
+          <label class="edit-field">
+            <span data-i18n="review.currency">Currency</span>
+            <input type="text" id="edit-currency" />
+          </label>
+          <label class="edit-field">
+            <span data-i18n="review.category">Category</span>
+            <select id="edit-category">
+              <option value="MEALS">MEALS</option>
+              <option value="CLIENT_ENTERTAINMENT">CLIENT_ENTERTAINMENT</option>
+              <option value="LOCAL_TRANSPORT">LOCAL_TRANSPORT</option>
+              <option value="LODGING">LODGING</option>
+              <option value="OFFICE_SUPPLIES">OFFICE_SUPPLIES</option>
+              <option value="COMMUNICATION">COMMUNICATION</option>
+            </select>
+          </label>
+          <label class="edit-field">
+            <span data-i18n="review.claimed_amount">Claimed Amount</span>
+            <input type="text" id="edit-claimed-amount" />
+          </label>
+          <label class="edit-field">
+            <span data-i18n="review.pre_approval_code">Pre-Approval Code</span>
+            <input type="text" id="edit-pre-approval" />
+          </label>
+          <label class="edit-field edit-field-wide">
+            <span data-i18n="review.business_purpose">Business Purpose</span>
+            <input type="text" id="edit-purpose" />
+          </label>
         </div>
-        <p class="panel-body" data-i18n="panels.decision_placeholder">__PANELS_DECISION_PLACEHOLDER__</p>
-      </article>
+
+        <h4 class="sub-heading" data-i18n="policy_ui.action_heading">Human Confirmation</h4>
+        <div class="reason-block">
+          <label for="review-reason" class="toolbar-label" data-i18n="policy_ui.reason_label">Reviewer Reason</label>
+          <textarea id="review-reason" rows="2"></textarea>
+        </div>
+        <div class="action-buttons">
+          <button type="button" id="btn-approve" class="btn-approve" data-i18n="policy_ui.btn_approve">Approve</button>
+          <button type="button" id="btn-reject" class="btn-reject" data-i18n="policy_ui.btn_reject">Reject</button>
+          <button type="button" id="btn-edit" class="btn-edit" data-i18n="policy_ui.btn_edit">Edit & Re-run Rules</button>
+        </div>
+
+        <h4 class="sub-heading" data-i18n="policy_ui.draft_heading">Pending ERP Draft Preview</h4>
+        <pre id="draft-preview-json" class="code-box mono"></pre>
+
+        <h4 class="sub-heading" data-i18n="policy_ui.audit_heading">Append-Only Audit Timeline</h4>
+        <p id="audit-empty" class="panel-body" data-i18n="policy_ui.audit_empty">No audit events yet.</p>
+        <table id="audit-table" class="data-table" hidden>
+          <thead>
+            <tr>
+              <th data-i18n="policy_ui.audit_time">Timestamp</th>
+              <th data-i18n="policy_ui.audit_actor">Actor</th>
+              <th data-i18n="policy_ui.audit_event">Action</th>
+              <th data-i18n="policy_ui.audit_decision">Decision</th>
+              <th data-i18n="policy_ui.audit_reason">Reason & Clauses</th>
+            </tr>
+          </thead>
+          <tbody id="audit-tbody"></tbody>
+        </table>
+      </div>
     </section>
   </main>
 

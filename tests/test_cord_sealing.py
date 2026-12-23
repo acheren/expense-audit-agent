@@ -61,6 +61,10 @@ class TestCordSealing(unittest.TestCase):
             with self.assertRaises(SealedSplitAccessError):
                 loader.load_sample("train", 0)
 
+            for sealed_id in ("cord-v2-dev-005", "cord-v2-test-000", "cord-v2-train-999"):
+                with self.assertRaises(SealedSplitAccessError):
+                    loader.load_policy_dev_sample(sealed_id)
+
             integrity = loader.verify_sealed_integrity()
             self.assertTrue(integrity["policy_heldout_sha256_ok"])
             self.assertTrue(integrity["test_files"][0]["sha256_ok"])
