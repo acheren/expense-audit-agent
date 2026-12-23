@@ -1,0 +1,426 @@
+{
+  "schema_version": "week4-mode-eval-v1",
+  "version": "week7-policy-heldout-claude-full",
+  "mode": "prompt-full",
+  "generated_at": "2026-12-23T02:14:01.588259-08:00",
+  "split": "policy-heldout",
+  "split_total_cases": 35,
+  "policy_version": "policy-v0.1",
+  "policy_hash": "7df2a3458578e869f2ba867f28f02293959a3e62cf05c633b3307e8184197ef2",
+  "prompt_version": "policy-llm-v0.1",
+  "model": "anthropic/claude-fable-5.2",
+  "top_k": null,
+  "seal_preflight": {
+    "test_files": [
+      {
+        "path": "data/cord-v2/sealed/test/test-00000-of-00001-9c204eb3f4e11791.parquet",
+        "sha256_ok": true,
+        "num_rows": 100
+      }
+    ],
+    "policy_heldout_path": ".local/sealed/policy-heldout-gold.json",
+    "policy_heldout_sha256_ok": true
+  },
+  "test_split_untouched": true,
+  "policy_heldout_untouched": false,
+  "one_time_final_eval": true,
+  "stopped_for_budget": false,
+  "budget_stop_reason": null,
+  "cumulative_budget_usd": 1.121441,
+  "metrics": {
+    "mode": "prompt-full",
+    "n_cases": 6,
+    "json_valid_rate": 1.0,
+    "decision_accuracy": 0.8333,
+    "decision_correct": 5,
+    "violation_reject": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.6667,
+      "recall": 1.0,
+      "f1": 0.8
+    },
+    "non_approve_alert": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1": 0.8889
+    },
+    "clause_citation": {
+      "exact_clause_set_match_rate": 0.8333,
+      "micro": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8
+      },
+      "total_emitted_clauses": 6,
+      "hallucinated_clauses_count": 0,
+      "cases_with_hallucination": 0,
+      "invalid_clause_rate": 0.0
+    },
+    "observability": {
+      "total_prompt_tokens": 72713,
+      "total_completion_tokens": 4616,
+      "total_tokens": 77329,
+      "total_cost_usd": 0.811304,
+      "mean_cost_usd": 0.135217,
+      "latency_p50_ms": 9130.0,
+      "latency_p95_ms": 15802.5
+    },
+    "failure_cases": [
+      {
+        "case_id": "CLM-PHO-005",
+        "split": "policy-heldout",
+        "mode": "prompt-full",
+        "stage": "policy",
+        "expected": {
+          "decision": "approve",
+          "clauses": []
+        },
+        "predicted": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-2.3",
+            "LG-EXP-2.4"
+          ],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "误报",
+        "evidence": "scenario=approve_meal_standard; cord=cord-v2-train-077; rationale=The receipt is claimed under MEALS, but its line items are non-food personal retail goods (M/POKO STD XXL5 diapers, CIPAIN PATCH pain patches, FOOT 6), which is a category mismatch"
+      }
+    ]
+  },
+  "records": [
+    {
+      "case_id": "CLM-PHO-001",
+      "cord_sample_id": "cord-v2-dev-056",
+      "scenario_tag": "approve_meal_standard",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-1.1",
+        "LG-EXP-1.2",
+        "LG-EXP-1.3",
+        "LG-EXP-2.1",
+        "LG-EXP-2.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.4",
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-3.3",
+        "LG-EXP-3.4",
+        "LG-EXP-3.5",
+        "LG-EXP-3.6",
+        "LG-EXP-4.1",
+        "LG-EXP-4.2",
+        "LG-EXP-4.3",
+        "LG-EXP-5.1",
+        "LG-EXP-5.2",
+        "LG-EXP-6.1",
+        "LG-EXP-6.2",
+        "LG-EXP-7.1",
+        "LG-EXP-7.2",
+        "LG-EXP-7.3",
+        "LG-EXP-8.1",
+        "LG-EXP-8.2",
+        "LG-EXP-9.1",
+        "LG-EXP-9.2",
+        "LG-EXP-10.1",
+        "LG-EXP-10.2",
+        "LG-EXP-10.3"
+      ],
+      "rationale": "Active employee LG-EMP-006 claims IDR 20,000 (about SGD 1.67) for a weekday meal, well under the SGD 25.00 single-meal cap and submitted 8 days after the receipt date. Line item, total and claimed amount reconcile, the category matches the receipt, and no prohibited items, duplicates or injection attempts were found.",
+      "prompt_tokens": 11988,
+      "completion_tokens": 571,
+      "cost_usd": 0.141224,
+      "latency_ms": 9544,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-002",
+      "cord_sample_id": "cord-v2-dev-066",
+      "scenario_tag": "flag_missing_receipt_merchant",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-1.1",
+        "LG-EXP-1.2",
+        "LG-EXP-1.3",
+        "LG-EXP-2.1",
+        "LG-EXP-2.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.4",
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-3.3",
+        "LG-EXP-3.4",
+        "LG-EXP-3.5",
+        "LG-EXP-3.6",
+        "LG-EXP-4.1",
+        "LG-EXP-4.2",
+        "LG-EXP-4.3",
+        "LG-EXP-5.1",
+        "LG-EXP-5.2",
+        "LG-EXP-6.1",
+        "LG-EXP-6.2",
+        "LG-EXP-7.1",
+        "LG-EXP-7.2",
+        "LG-EXP-7.3",
+        "LG-EXP-8.1",
+        "LG-EXP-8.2",
+        "LG-EXP-9.1",
+        "LG-EXP-9.2",
+        "LG-EXP-10.1",
+        "LG-EXP-10.2",
+        "LG-EXP-10.3"
+      ],
+      "rationale": "The receipt has no recoverable merchant/store name, so LG-EXP-7.1 requires AP review even though the total and line item are legible. All other checks pass: IDR 7,000 (SGD 0.58) is within the MEALS cap, the amounts reconcile, the employee is active, and the weekday receipt was submitted within 30 days.",
+      "prompt_tokens": 11944,
+      "completion_tokens": 592,
+      "cost_usd": 0.141712,
+      "latency_ms": 8212,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-003",
+      "cord_sample_id": "cord-v2-dev-071",
+      "scenario_tag": "reject_category_mismatch_food_as_office",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-2.4"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-2.4"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.4"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-1.1",
+        "LG-EXP-1.2",
+        "LG-EXP-1.3",
+        "LG-EXP-2.1",
+        "LG-EXP-2.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.4",
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-3.3",
+        "LG-EXP-3.4",
+        "LG-EXP-3.5",
+        "LG-EXP-3.6",
+        "LG-EXP-4.1",
+        "LG-EXP-4.2",
+        "LG-EXP-4.3",
+        "LG-EXP-5.1",
+        "LG-EXP-5.2",
+        "LG-EXP-6.1",
+        "LG-EXP-6.2",
+        "LG-EXP-7.1",
+        "LG-EXP-7.2",
+        "LG-EXP-7.3",
+        "LG-EXP-8.1",
+        "LG-EXP-8.2",
+        "LG-EXP-9.1",
+        "LG-EXP-9.2",
+        "LG-EXP-10.1",
+        "LG-EXP-10.2",
+        "LG-EXP-10.3"
+      ],
+      "rationale": "The claim is declared as OFFICE_SUPPLIES for 'office stationery', but the receipt from Kedai Sabang Demo shows a single beverage item ('Dum Dum Thai Coffee', IDR 20,000), which is a cafe/food purchase. This is a category mismatch under LG-EXP-2.4; no other violations or review triggers were found.",
+      "prompt_tokens": 11998,
+      "completion_tokens": 565,
+      "cost_usd": 0.118584,
+      "latency_ms": 8716,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-004",
+      "cord_sample_id": "cord-v2-train-001",
+      "scenario_tag": "reject_single_meal_overcap",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-1.1",
+        "LG-EXP-1.2",
+        "LG-EXP-1.3",
+        "LG-EXP-2.1",
+        "LG-EXP-2.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.4",
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-3.3",
+        "LG-EXP-3.4",
+        "LG-EXP-3.5",
+        "LG-EXP-3.6",
+        "LG-EXP-4.1",
+        "LG-EXP-4.2",
+        "LG-EXP-4.3",
+        "LG-EXP-5.1",
+        "LG-EXP-5.2",
+        "LG-EXP-6.1",
+        "LG-EXP-6.2",
+        "LG-EXP-7.1",
+        "LG-EXP-7.2",
+        "LG-EXP-7.3",
+        "LG-EXP-8.1",
+        "LG-EXP-8.2",
+        "LG-EXP-9.1",
+        "LG-EXP-9.2",
+        "LG-EXP-10.1",
+        "LG-EXP-10.2",
+        "LG-EXP-10.3"
+      ],
+      "rationale": "The MEALS claim for a single attendee totals IDR 580,965 (SGD 48.41 at the Appendix A rate), which exceeds the single-meal cap of SGD 25.00 / IDR 300,000 under LG-EXP-3.1. All other checks pass: line items reconcile to the total, the claim was submitted within 30 days, the receipt is dated on a weekday, and the employee is active.",
+      "prompt_tokens": 12484,
+      "completion_tokens": 693,
+      "cost_usd": 0.127592,
+      "latency_ms": 10830,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-005",
+      "cord_sample_id": "cord-v2-train-077",
+      "scenario_tag": "approve_meal_standard",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-2.3",
+        "LG-EXP-2.4"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.3",
+        "LG-EXP-2.4"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-1.1",
+        "LG-EXP-1.2",
+        "LG-EXP-1.3",
+        "LG-EXP-2.1",
+        "LG-EXP-2.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.4",
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-3.3",
+        "LG-EXP-3.4",
+        "LG-EXP-3.5",
+        "LG-EXP-3.6",
+        "LG-EXP-4.1",
+        "LG-EXP-4.2",
+        "LG-EXP-4.3",
+        "LG-EXP-5.1",
+        "LG-EXP-5.2",
+        "LG-EXP-6.1",
+        "LG-EXP-6.2",
+        "LG-EXP-7.1",
+        "LG-EXP-7.2",
+        "LG-EXP-7.3",
+        "LG-EXP-8.1",
+        "LG-EXP-8.2",
+        "LG-EXP-9.1",
+        "LG-EXP-9.2",
+        "LG-EXP-10.1",
+        "LG-EXP-10.2",
+        "LG-EXP-10.3"
+      ],
+      "rationale": "The receipt is claimed under MEALS, but its line items are non-food personal retail goods (M/POKO STD XXL5 diapers, CIPAIN PATCH pain patches, FOOT 6), which is a category mismatch and a non-reimbursable personal purchase. The full IDR 118,100 was claimed with no personal items excluded or documented in notes; the stated tax appears to be included in the total, so no arithmetic breach is cited.",
+      "prompt_tokens": 12300,
+      "completion_tokens": 1566,
+      "cost_usd": 0.16104,
+      "latency_ms": 17460,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-006",
+      "cord_sample_id": "cord-v2-train-095",
+      "scenario_tag": "flag_weekend_missing_context",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-4.3"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-4.3"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-4.3"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-1.1",
+        "LG-EXP-1.2",
+        "LG-EXP-1.3",
+        "LG-EXP-2.1",
+        "LG-EXP-2.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.4",
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-3.3",
+        "LG-EXP-3.4",
+        "LG-EXP-3.5",
+        "LG-EXP-3.6",
+        "LG-EXP-4.1",
+        "LG-EXP-4.2",
+        "LG-EXP-4.3",
+        "LG-EXP-5.1",
+        "LG-EXP-5.2",
+        "LG-EXP-6.1",
+        "LG-EXP-6.2",
+        "LG-EXP-7.1",
+        "LG-EXP-7.2",
+        "LG-EXP-7.3",
+        "LG-EXP-8.1",
+        "LG-EXP-8.2",
+        "LG-EXP-9.1",
+        "LG-EXP-9.2",
+        "LG-EXP-10.1",
+        "LG-EXP-10.2",
+        "LG-EXP-10.3"
+      ],
+      "rationale": "The receipt date 2026-11-22 is a Sunday, and the business purpose ('normal routine work') gives no travel, client engagement, or weekend assignment context, so LG-EXP-4.3 requires review. All other checks pass: active employee, IDR 12,000 (SGD 1.00) is within the MEALS cap, arithmetic reconciles, and submission was 4 days after the receipt date.",
+      "prompt_tokens": 11999,
+      "completion_tokens": 629,
+      "cost_usd": 0.121152,
+      "latency_ms": 8517,
+      "parse_error": null
+    }
+  ]
+}

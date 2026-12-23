@@ -20,7 +20,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
-from expense_audit_agent.data.cord import CordDatasetLoader, CordSample
+from expense_audit_agent.data.cord import CordDatasetLoader, CordSample, SealedSplitAccessError
 from expense_audit_agent.extract.extractor import (
     EXTRACTION_PROMPT_VERSION,
     ExtractionResult,
@@ -35,7 +35,7 @@ from expense_audit_agent.extract.normalize import (
     normalize_amount,
     normalize_quantity,
 )
-from expense_audit_agent.llm.client import LLMRequestError, OpenAICompatibleClient
+from expense_audit_agent.llm.client import ENV_LLM_MODEL, LLMConfig, LLMRequestError, OpenAICompatibleClient
 from expense_audit_agent.obs.budget import (
     DEFAULT_USAGE_PATH,
     WEEK2_SOFT_STOP_USD,
@@ -415,17 +415,25 @@ def render_markdown_report(report: Mapping[str, Any]) -> str:
     def _pct(val: Optional[float]) -> str:
         return f"{val * 100:.2f}%" if isinstance(val, (int, float)) else "N/A"
 
+    split_name = str(report.get("split") or "dev")
+    title_prefix = "Final Official Test" if split_name == "test" else "Dev"
+    split_desc = (
+        "`CORD v2 test (sealed official)` — **One-time user-approved final eval (0444 read-only, zero post-eval tuning)**"
+        if split_name == "test"
+        else "`CORD v2 dev (validation)` — **Official `test` untouched & sealed**"
+    )
+
     lines = [
-        f"# Dev Extraction Evaluation Report (`{report['version']}`)",
+        f"# {title_prefix} Extraction Evaluation Report (`{report['version']}`)",
         "",
         f"- **Generated At:** `{report['generated_at']}`",
-        f"- **Dataset Split:** `CORD v2 dev (validation)` — **Official `test` untouched & sealed**",
+        f"- **Dataset Split:** {split_desc}",
         f"- **Samples Evaluated:** `{m['n_samples']}` (stopped early for budget: `{report['stopped_for_budget']}`)",
         f"- **Model:** `{report['model']}` via `{report['base_url_host']}`",
         f"- **Prompt Version:** `{report['prompt_version']}`",
         f"- **Valid JSON Schema Rate:** `{_pct(m['json_valid_rate'])}`",
         "",
-        "## Per-Field Metrics (CORD v2 `dev`)",
+        f"## Per-Field Metrics (CORD v2 `{split_name}`)",
         "",
         "| Field | Gold Count | Normalized EM | Raw EM | MAE (IDR) | Notes |",
         "| --- | ---: | ---: | ---: | ---: | --- |",
@@ -474,6 +482,9 @@ def render_markdown_report(report: Mapping[str, Any]) -> str:
 def run_dev_evaluation(
     *,
     version: str,
+    split: str = "dev",
+    allow_unsealed_final_eval: bool = False,
+    model_override: Optional[str] = None,
     limit: Optional[int] = None,
     indices: Optional[Sequence[int]] = None,
     budget_stop_usd: float = WEEK2_SOFT_STOP_USD,
@@ -483,17 +494,35 @@ def run_dev_evaluation(
     extractor: Optional[ReceiptExtractor] = None,
     reuse_from: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Run repeatable evaluation on CORD v2 `dev` split and save versioned artifacts."""
+    """Run repeatable evaluation on CORD v2 `dev` (or user-approved one-time `test`) split."""
+    import os
+
+    normalized_split = split.strip().lower()
+    if normalized_split not in ("dev", "test"):
+        raise ValueError(f"Unsupported extraction eval split: {split!r}")
+
     ds_loader = loader if loader is not None else CordDatasetLoader()
-    samples: List[CordSample] = ds_loader.load_dev_samples(indices=indices, limit=limit)
+    if normalized_split == "test":
+        samples: List[CordSample] = ds_loader.load_sealed_test_samples(
+            indices=indices,
+            limit=limit,
+            allow_unsealed_final_eval=allow_unsealed_final_eval,
+        )
+    else:
+        samples = ds_loader.load_dev_samples(indices=indices, limit=limit)
     if not samples:
-        raise ValueError("No CORD v2 dev samples selected.")
+        raise ValueError(f"No CORD v2 {normalized_split} samples selected.")
 
     tracker = BudgetTracker(usage_path=usage_path, soft_stop_usd=budget_stop_usd)
     if extractor is None:
+        env_map: Optional[Dict[str, str]] = None
+        if model_override:
+            env_map = dict(os.environ)
+            env_map[ENV_LLM_MODEL] = model_override.strip()
         client = OpenAICompatibleClient.from_env(
+            environ=env_map,
             budget_tracker=tracker,
-            timeout_seconds=60.0,
+            timeout_seconds=90.0,
             max_retries=2,
         )
         ext = ReceiptExtractor(client)
@@ -539,7 +568,7 @@ def run_dev_evaluation(
                 {
                     "sample_id": sample.sample_id,
                     "index": sample.index,
-                    "split": "dev",
+                    "split": normalized_split,
                     "gold": gold.to_dict(),
                     "prediction": result.to_dict(),
                     "error": None,
@@ -559,7 +588,7 @@ def run_dev_evaluation(
                 {
                     "sample_id": sample.sample_id,
                     "index": sample.index,
-                    "split": "dev",
+                    "split": normalized_split,
                     "gold": gold.to_dict(),
                     "prediction": None,
                     "error": str(exc),
@@ -575,6 +604,9 @@ def run_dev_evaluation(
         raise RuntimeError(f"Evaluation stopped before completing any sample: {budget_stop_reason}")
 
     metrics = evaluate_predictions_against_gold(records)
+    for fc in metrics.get("failure_cases", []):
+        fc["split"] = normalized_split
+        fc["input_summary"] = f"CORD v2 {normalized_split} receipt {fc['id']}"
     budget_status = tracker.get_status()
     summary = ext.client.config.safe_summary()
 
@@ -582,8 +614,9 @@ def run_dev_evaluation(
         "schema_version": "dev-eval-v1",
         "version": version,
         "generated_at": datetime.now(timezone.utc).astimezone().isoformat(),
-        "split": "dev",
-        "test_split_untouched": True,
+        "split": normalized_split,
+        "test_split_untouched": normalized_split != "test",
+        "one_time_final_eval": normalized_split == "test",
         "prompt_version": EXTRACTION_PROMPT_VERSION,
         "model": summary.get("model"),
         "base_url_host": summary.get("base_url_host"),
@@ -614,18 +647,25 @@ def run_dev_evaluation(
 
 def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Repeatable CORD v2 `dev` extraction evaluation (never touches `test`)."
+        description="Repeatable CORD v2 extraction evaluation (`dev` by default; `test` requires explicit --allow-unsealed-final-eval)."
     )
     parser.add_argument("--version", required=True, help="Version tag for eval/results/<version>.{json,md}")
-    parser.add_argument("--limit", type=int, default=None, help="Number of dev samples to evaluate (default: all 100)")
-    parser.add_argument("--indices", type=str, default=None, help="Comma-separated dev indices, e.g. 0,1,2")
+    parser.add_argument("--split", choices=["dev", "test"], default="dev", help="Split to evaluate (default: dev)")
+    parser.add_argument(
+        "--allow-unsealed-final-eval",
+        action="store_true",
+        help="Explicit read-only authorization flag required when --split test is specified.",
+    )
+    parser.add_argument("--model", type=str, default=None, help="Optional LLM_MODEL override (does not modify .env)")
+    parser.add_argument("--limit", type=int, default=None, help="Number of samples to evaluate (default: all 100)")
+    parser.add_argument("--indices", type=str, default=None, help="Comma-separated sample indices, e.g. 0,1,2")
     parser.add_argument(
         "--budget-stop-usd",
         type=float,
         default=WEEK2_SOFT_STOP_USD,
         help=f"Stop threshold in USD (default: {WEEK2_SOFT_STOP_USD})",
     )
-    parser.add_argument("--reuse-from", type=str, default=None, help="Optional previous dev result JSON to reuse valid predictions from")
+    parser.add_argument("--reuse-from", type=str, default=None, help="Optional previous result JSON to reuse valid predictions from")
     parser.add_argument("--results-dir", type=str, default=str(DEFAULT_RESULTS_DIR))
     return parser.parse_args(argv)
 
@@ -635,6 +675,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     idx_list = [int(x.strip()) for x in args.indices.split(",") if x.strip()] if args.indices else None
     out = run_dev_evaluation(
         version=args.version,
+        split=args.split,
+        allow_unsealed_final_eval=args.allow_unsealed_final_eval,
+        model_override=args.model,
         limit=args.limit,
         indices=idx_list,
         budget_stop_usd=args.budget_stop_usd,

@@ -500,6 +500,67 @@ class CordDatasetLoader:
             self._dev_rows_cache = table.to_pylist()
         return self._dev_rows_cache
 
+    def _assert_final_eval_authorized(self, allow_unsealed_final_eval: bool) -> Dict[str, Any]:
+        if not allow_unsealed_final_eval:
+            raise SealedSplitAccessError(
+                "Access to sealed `test` / `policy-heldout` is forbidden by default. "
+                "Pass --allow-unsealed-final-eval ONLY after explicit user authorization."
+            )
+        manifest = self._load_manifest()
+        if not manifest.get("unseal_approved_by_user"):
+            raise SealedSplitAccessError(
+                "split-manifest.json does not record unseal_approved_by_user=true."
+            )
+        self.verify_sealed_integrity()
+        return manifest
+
+    def load_sealed_test_samples(
+        self,
+        indices: Optional[Sequence[int]] = None,
+        limit: Optional[int] = None,
+        *,
+        allow_unsealed_final_eval: bool = False,
+    ) -> List[CordSample]:
+        """Read-only loader for official sealed CORD v2 `test` (ONLY for user-approved final eval)."""
+        manifest = self._assert_final_eval_authorized(allow_unsealed_final_eval)
+        sealed_entries = manifest["field_extraction"].get("test_sealed_files") or []
+        if not sealed_entries:
+            raise FileNotFoundError("No sealed test parquet listed in split-manifest.json.")
+        test_path = Path(sealed_entries[0]["local_path"])
+        import pyarrow.parquet as pq
+
+        rows = pq.read_table(test_path).to_pylist()
+        if indices is not None:
+            return [self._parse_row("test", int(i), rows[int(i)]) for i in indices]
+        count = len(rows) if limit is None else min(len(rows), int(limit))
+        return [self._parse_row("test", i, rows[i]) for i in range(count)]
+
+    def load_sealed_policy_heldout_sample(
+        self,
+        sample_id: str,
+        *,
+        allow_unsealed_final_eval: bool = False,
+    ) -> CordSample:
+        """Read-only loader for locked `policy-heldout` IDs (ONLY for user-approved final eval)."""
+        manifest = self._assert_final_eval_authorized(allow_unsealed_final_eval)
+        cleaned = sample_id.strip()
+        if "test" in cleaned.lower():
+            raise SealedSplitAccessError(
+                f"Official test sample {sample_id!r} is forbidden in policy-heldout."
+            )
+        heldout_ids = set(manifest["policy_compliance"].get("heldout_case_ids") or [])
+        if cleaned not in heldout_ids:
+            raise SealedSplitAccessError(
+                f"Sample {sample_id!r} is not in locked policy_compliance.heldout_case_ids."
+            )
+        if cleaned.startswith("cord-v2-dev-"):
+            idx = int(cleaned.split("-")[-1])
+            return self.load_dev_sample(idx)
+        if cleaned.startswith("cord-v2-train-"):
+            idx = int(cleaned.split("-")[-1])
+            return self._load_train_row_by_index(idx)
+        raise ValueError(f"Unrecognized policy-heldout sample ID format: {sample_id!r}")
+
     def dev_count(self) -> int:
         return len(self._load_dev_rows())
 

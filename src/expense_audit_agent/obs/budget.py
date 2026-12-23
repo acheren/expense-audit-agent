@@ -40,9 +40,14 @@ PUBLISHED_PRICING_PER_1M: Dict[str, Dict[str, float]] = {
         "output": 1.20,
     },
     "deepseek/deepseek-v4.1-flash-1214": {
-        "input_cache_hit": 0.006,
-        "input_cache_miss": 0.30,
-        "output": 1.20,
+        "input_cache_hit": 0.0006,
+        "input_cache_miss": 0.019,
+        "output": 0.13,
+    },
+    "anthropic/claude-fable-5.2": {
+        "input_cache_hit": 0.20,
+        "input_cache_miss": 8.00,
+        "output": 40.00,
     },
     "deepseek-chat": {
         "input_cache_hit": 0.07,

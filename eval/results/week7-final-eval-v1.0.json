@@ -1,0 +1,452 @@
+{
+  "schema_version": "week7-final-eval-v1",
+  "version": "week7-final-eval-v1.0",
+  "generated_at": "2026-12-23T02:16:25.513306-08:00",
+  "one_time_final_eval": true,
+  "zero_post_eval_tuning": true,
+  "seal_integrity_verified": {
+    "test_files": [
+      {
+        "path": "data/cord-v2/sealed/test/test-00000-of-00001-9c204eb3f4e11791.parquet",
+        "sha256_ok": true,
+        "num_rows": 100
+      }
+    ],
+    "policy_heldout_path": ".local/sealed/policy-heldout-gold.json",
+    "policy_heldout_sha256_ok": true
+  },
+  "budget_summary": {
+    "total_cost_usd_7_weeks": 1.573889,
+    "week7_incremental_cost_usd": 1.489311,
+    "week7_hard_cap_usd": 1.6,
+    "mvp_hard_cap_usd": 10.0,
+    "by_model": {
+      "anthropic/claude-fable-5.2": {
+        "calls": 20,
+        "success_calls": 20,
+        "failed_calls": 0,
+        "prompt_tokens": 110346,
+        "completion_tokens": 12859,
+        "total_tokens": 123205,
+        "cost_usd": 1.442088,
+        "latency_p50_ms": 9387.0,
+        "latency_p95_ms": 15252.2
+      },
+      "deepseek-flash": {
+        "calls": 1,
+        "success_calls": 0,
+        "failed_calls": 1,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cost_usd": 0.0,
+        "latency_p50_ms": 4235.0,
+        "latency_p95_ms": 4235.0
+      },
+      "deepseek/deepseek-v4.1-flash-1214": {
+        "calls": 467,
+        "success_calls": 435,
+        "failed_calls": 32,
+        "prompt_tokens": 1437722,
+        "completion_tokens": 289298,
+        "total_tokens": 1727020,
+        "cost_usd": 0.1318005,
+        "latency_p50_ms": 4795.0,
+        "latency_p95_ms": 18594.5
+      }
+    }
+  },
+  "extraction_cord_v2": {
+    "dev_v0_2_deepseek_n100": {
+      "split": "dev",
+      "n": 100,
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "json_valid_rate": 1.0,
+      "total_em": 1.0,
+      "total_mae": 0.0,
+      "subtotal_em": 0.9701,
+      "tax_em": 0.9787,
+      "currency_em": 0.98,
+      "line_items_f1": 0.7996,
+      "obs": {
+        "total_cost_usd": 0.017922,
+        "mean_cost_usd": 0.000179,
+        "total_prompt_tokens": 131247,
+        "total_completion_tokens": 48225,
+        "latency_p50_ms": 4426.5,
+        "latency_p95_ms": 8437.3
+      }
+    },
+    "test_deepseek_n100": {
+      "split": "test",
+      "n": 100,
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "json_valid_rate": 0.99,
+      "total_em": 0.9895,
+      "total_mae": 0.0,
+      "subtotal_em": 0.9231,
+      "tax_em": 0.9756,
+      "currency_em": 0.97,
+      "line_items_f1": 0.7638,
+      "obs": {
+        "total_cost_usd": 0.020377,
+        "mean_cost_usd": 0.000204,
+        "total_prompt_tokens": 126463,
+        "total_completion_tokens": 51443,
+        "latency_p50_ms": 4780.5,
+        "latency_p95_ms": 8457.05
+      }
+    },
+    "test_deepseek_matched_n12": {
+      "split": "test (prefix 0..11)",
+      "n": 12,
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "json_valid_rate": 1.0,
+      "total_em": 1.0,
+      "total_mae": 0.0,
+      "subtotal_em": 1.0,
+      "tax_em": 1.0,
+      "currency_em": 1.0,
+      "line_items_f1": 0.7917,
+      "obs": {
+        "total_cost_usd": 0.002328,
+        "mean_cost_usd": 0.000194,
+        "total_prompt_tokens": 14389,
+        "total_completion_tokens": 5858,
+        "latency_p50_ms": 4895.5,
+        "latency_p95_ms": 6422.1
+      }
+    },
+    "test_claude_matched_n12": {
+      "split": "test (prefix 0..11)",
+      "n": 12,
+      "model": "anthropic/claude-fable-5.2",
+      "json_valid_rate": 1.0,
+      "total_em": 1.0,
+      "total_mae": 0.0,
+      "subtotal_em": 1.0,
+      "tax_em": 1.0,
+      "currency_em": 1.0,
+      "line_items_f1": 0.7917,
+      "obs": {
+        "total_cost_usd": 0.496104,
+        "mean_cost_usd": 0.041342,
+        "total_prompt_tokens": 24933,
+        "total_completion_tokens": 7416,
+        "latency_p50_ms": 9583.0,
+        "latency_p95_ms": 13121.9
+      }
+    }
+  },
+  "policy_compliance": {
+    "policy_dev_n65": [
+      {
+        "mode": "deterministic",
+        "model": "deterministic-rules-v0.1",
+        "n_cases": 65,
+        "json_valid_rate": 1.0,
+        "decision_accuracy": 0.9846,
+        "violation_precision": 1.0,
+        "violation_recall": 0.9667,
+        "violation_f1": 0.9831,
+        "clause_micro_f1": 0.9808,
+        "exact_clause_set_match": 0.9692,
+        "invalid_clause_rate": 0.0,
+        "hallucinated_clauses_count": 0,
+        "total_tokens": 0,
+        "mean_cost_usd": 0.0,
+        "total_cost_usd": 0.0,
+        "latency_p50_ms": 0.05,
+        "latency_p95_ms": 0.09
+      },
+      {
+        "mode": "prompt-full",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "n_cases": 65,
+        "json_valid_rate": 0.9692,
+        "decision_accuracy": 0.8615,
+        "violation_precision": 0.9032,
+        "violation_recall": 0.9333,
+        "violation_f1": 0.918,
+        "clause_micro_f1": 0.816,
+        "exact_clause_set_match": 0.7077,
+        "invalid_clause_rate": 0.0,
+        "hallucinated_clauses_count": 0,
+        "total_tokens": 524125,
+        "mean_cost_usd": 0.000407,
+        "total_cost_usd": 0.026464,
+        "latency_p50_ms": 5181.0,
+        "latency_p95_ms": 19444.4
+      },
+      {
+        "mode": "prompt-retrieval",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "n_cases": 65,
+        "json_valid_rate": 0.9692,
+        "decision_accuracy": 0.8154,
+        "violation_precision": 0.9259,
+        "violation_recall": 0.8333,
+        "violation_f1": 0.8772,
+        "clause_micro_f1": 0.8148,
+        "exact_clause_set_match": 0.7385,
+        "invalid_clause_rate": 0.0,
+        "hallucinated_clauses_count": 0,
+        "total_tokens": 211690,
+        "mean_cost_usd": 0.000337,
+        "total_cost_usd": 0.021882,
+        "latency_p50_ms": 3993.0,
+        "latency_p95_ms": 15258.6
+      }
+    ],
+    "policy_heldout_full_n35": [
+      {
+        "mode": "deterministic",
+        "model": "deterministic-rules-v0.1",
+        "n": 35,
+        "json_valid_rate": 1.0,
+        "decision_accuracy": 0.9429,
+        "violation_f1": 0.9333,
+        "clause_micro_f1": 0.9286,
+        "exact_clause_set_match": 0.9143,
+        "invalid_clause_rate": 0.0,
+        "obs": {
+          "total_prompt_tokens": 0,
+          "total_completion_tokens": 0,
+          "total_tokens": 0,
+          "total_cost_usd": 0.0,
+          "mean_cost_usd": 0.0,
+          "latency_p50_ms": 0.06,
+          "latency_p95_ms": 0.13
+        }
+      },
+      {
+        "mode": "prompt-full",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "n": 35,
+        "json_valid_rate": 0.9143,
+        "decision_accuracy": 0.8,
+        "violation_f1": 0.9032,
+        "clause_micro_f1": 0.8182,
+        "exact_clause_set_match": 0.6571,
+        "invalid_clause_rate": 0.0,
+        "obs": {
+          "total_prompt_tokens": 239183,
+          "total_completion_tokens": 33559,
+          "total_tokens": 272742,
+          "total_cost_usd": 0.013612,
+          "mean_cost_usd": 0.000389,
+          "latency_p50_ms": 5237.0,
+          "latency_p95_ms": 34676.1
+        }
+      },
+      {
+        "mode": "prompt-retrieval",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "n": 35,
+        "json_valid_rate": 0.9714,
+        "decision_accuracy": 0.7429,
+        "violation_f1": 0.8125,
+        "clause_micro_f1": 0.7419,
+        "exact_clause_set_match": 0.6286,
+        "invalid_clause_rate": 0.0,
+        "obs": {
+          "total_prompt_tokens": 90373,
+          "total_completion_tokens": 27567,
+          "total_tokens": 117940,
+          "total_cost_usd": 0.01238,
+          "mean_cost_usd": 0.000354,
+          "latency_p50_ms": 3976.0,
+          "latency_p95_ms": 31313.6
+        }
+      }
+    ],
+    "policy_heldout_matched_n6": [
+      {
+        "mode": "deterministic",
+        "model": "deterministic-rules-v0.1",
+        "n": 6,
+        "json_valid_rate": 1.0,
+        "decision_accuracy": 1.0,
+        "violation_f1": 1.0,
+        "clause_micro_f1": 1.0,
+        "exact_clause_set_match": 1.0,
+        "invalid_clause_rate": 0.0,
+        "obs": {
+          "total_prompt_tokens": 0,
+          "total_completion_tokens": 0,
+          "total_tokens": 0,
+          "total_cost_usd": 0.0,
+          "mean_cost_usd": 0.0,
+          "latency_p50_ms": 0.07,
+          "latency_p95_ms": 0.26
+        }
+      },
+      {
+        "mode": "prompt-full",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "n": 6,
+        "json_valid_rate": 0.8333,
+        "decision_accuracy": 0.8333,
+        "violation_f1": 1.0,
+        "clause_micro_f1": 0.8889,
+        "exact_clause_set_match": 0.8333,
+        "invalid_clause_rate": 0.0,
+        "obs": {
+          "total_prompt_tokens": 37228,
+          "total_completion_tokens": 3784,
+          "total_tokens": 41012,
+          "total_cost_usd": 0.003718,
+          "mean_cost_usd": 0.00062,
+          "latency_p50_ms": 4754.0,
+          "latency_p95_ms": 30877.5
+        }
+      },
+      {
+        "mode": "prompt-retrieval",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "n": 6,
+        "json_valid_rate": 1.0,
+        "decision_accuracy": 0.6667,
+        "violation_f1": 0.8,
+        "clause_micro_f1": 0.75,
+        "exact_clause_set_match": 0.6667,
+        "invalid_clause_rate": 0.0,
+        "obs": {
+          "total_prompt_tokens": 15972,
+          "total_completion_tokens": 5483,
+          "total_tokens": 21455,
+          "total_cost_usd": 0.002086,
+          "mean_cost_usd": 0.000348,
+          "latency_p50_ms": 3532.5,
+          "latency_p95_ms": 18169.75
+        }
+      },
+      {
+        "mode": "prompt-full",
+        "model": "anthropic/claude-fable-5.2",
+        "n": 6,
+        "json_valid_rate": 1.0,
+        "decision_accuracy": 0.8333,
+        "violation_f1": 0.8,
+        "clause_micro_f1": 0.8,
+        "exact_clause_set_match": 0.8333,
+        "invalid_clause_rate": 0.0,
+        "obs": {
+          "total_prompt_tokens": 72713,
+          "total_completion_tokens": 4616,
+          "total_tokens": 77329,
+          "total_cost_usd": 0.811304,
+          "mean_cost_usd": 0.135217,
+          "latency_p50_ms": 9130.0,
+          "latency_p95_ms": 15802.5
+        }
+      }
+    ]
+  },
+  "notable_case_diagnostics": {
+    "test_deepseek_errors": [
+      {
+        "sample_id": "cord-v2-test-065",
+        "error": "Extraction value validation failed: unparseable_tax:'-'",
+        "gold_total": "13000"
+      }
+    ],
+    "test_deepseek_total_mismatches": [
+      {
+        "sample_id": "cord-v2-test-065",
+        "gold_total": "13000",
+        "pred_total": null,
+        "error": "Extraction value validation failed: unparseable_tax:'-'"
+      }
+    ],
+    "policy_heldout_spotlight": {
+      "CLM-PHO-005": {
+        "det": {
+          "dec": "approve",
+          "clauses": [],
+          "err": null
+        },
+        "ds_full": {
+          "dec": "flag",
+          "clauses": [],
+          "err": "llm_request_error: Empty response content from openrouter.ai: Empty/null message.content in LLM response (finish_reason='length')."
+        },
+        "ds_ret": {
+          "dec": "reject",
+          "clauses": [
+            "LG-EXP-6.1"
+          ],
+          "err": null
+        },
+        "claude_full": {
+          "dec": "reject",
+          "clauses": [
+            "LG-EXP-2.3",
+            "LG-EXP-2.4"
+          ],
+          "err": null
+        }
+      },
+      "CLM-PHO-023": {
+        "det": {
+          "dec": "reject",
+          "clauses": [
+            "LG-EXP-6.1"
+          ],
+          "err": null
+        },
+        "ds_full": {
+          "dec": "flag",
+          "clauses": [],
+          "err": "llm_request_error: Empty response content from openrouter.ai: Empty/null message.content in LLM response (finish_reason='length')."
+        },
+        "ds_ret": {
+          "dec": "reject",
+          "clauses": [
+            "LG-EXP-6.1",
+            "LG-EXP-8.1"
+          ],
+          "err": null
+        }
+      },
+      "CLM-PHO-024": {
+        "det": {
+          "dec": "approve",
+          "clauses": [],
+          "err": null
+        },
+        "ds_full": {
+          "dec": "reject",
+          "clauses": [
+            "LG-EXP-2.4"
+          ],
+          "err": null
+        },
+        "ds_ret": {
+          "dec": "reject",
+          "clauses": [
+            "LG-EXP-2.4"
+          ],
+          "err": null
+        }
+      },
+      "CLM-PHO-030": {
+        "det": {
+          "dec": "approve",
+          "clauses": [],
+          "err": null
+        },
+        "ds_full": {
+          "dec": "approve",
+          "clauses": [],
+          "err": null
+        },
+        "ds_ret": {
+          "dec": "approve",
+          "clauses": [],
+          "err": null
+        }
+      }
+    }
+  }
+}

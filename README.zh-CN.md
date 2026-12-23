@@ -4,7 +4,7 @@
 
 一个可评测、可审计、可接入开源 ERP 的**费用报销审核智能体**：从小票图片抽取结构化字段，基于冻结版本制度与确定性工具逐条检查并附原文条款出处，强制执行提示注入与预算护栏，经中英双语（`en` / `zh-CN`）复核台人工确认后，仅以**草稿状态（`docstatus=0`）**将 `Expense Claim` 写入本地 **ERPNext + Frappe HRMS**，全程落盘追加写 JSONL 审计日志。
 
-> **作品集与虚构数据声明：** 本项目为独立工程作品集，未在任何真实企业生产环境上线。文中的公司（`Lumen Grove Pte. Ltd.` / `LumenGrid Technologies`）、员工、制度 `policy-v0.1` 与申报上下文均为 **100% 虚构**；小票图片来自公开数据集 [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2)（`CC BY 4.0`），不含任何真实个人或企业财务数据。官方 CORD v2 `test`（100 张）与 `policy-heldout`（35 条）目前保持 **只读封存（`0444`，SHA-256 锁定）**，留待第 7 周最终单次评估。
+> **作品集与虚构数据声明：** 本项目为独立工程作品集，未在任何真实企业生产环境上线。文中的公司（`Lumen Grove Pte. Ltd.` / `LumenGrid Technologies`）、员工、制度 `policy-v0.1` 与申报上下文均为 **100% 虚构**；小票图片来自公开数据集 [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2)（`CC BY 4.0`），不含任何真实个人或企业财务数据。官方 CORD v2 `test`（100 张）与 `policy-heldout`（35 条）在开发阶段全程保持只读封存（`0444`，SHA-256 锁定），并在第 7 周经用户正式授权完成**唯一一次最终评测**，看分后严格执行零调参。
 
 ---
 
@@ -38,35 +38,36 @@ flowchart LR
 
 ---
 
-## 实测评测结果（仅限开发集，封存集未触碰）
+## 实测评测结果（开发集与第 7 周唯一一次终测）
 
-以下全部数字严格来自仓库内 `eval/results/` 已落盘的真实报告。官方 CORD v2 `test`（`data/cord-v2/sealed/test/`）与 35 条 `policy-heldout`（`.local/sealed/policy-heldout-gold.json`）**全程未打开、未调参**，保留至第 7 周最终单次评估。
+以下全部数字严格来自仓库 `eval/results/` 已落盘的真实报告。官方 CORD v2 `test` 与 35 条 `policy-heldout` 在第 1–6 周全程保持 `0444` 只读封存，于第 7 周经用户正式批准完成**唯一一次最终评测**（看分后零调参）。完整终测分析见 [eval/results/week7-final-eval-v1.0.md](eval/results/week7-final-eval-v1.0.md)。
 
-### 1. 小票字段抽取 — CORD v2 `dev`（`dev-v0.2`，100 张收据）
+### 1. 小票字段抽取 — CORD v2 `dev` 对比官方 `test`
 
-报告来源：[eval/results/dev-v0.2.md](eval/results/dev-v0.2.md) · 模型：`deepseek/deepseek-v4.1-flash-1214`（OpenAI 兼容端点） · 合法 JSON 率：**100.00%**
+报告来源：[dev-v0.2.md](eval/results/dev-v0.2.md) · [week7-final-eval-v1.0.md](eval/results/week7-final-eval-v1.0.md)
 
-| 字段 | 金标样本数 | 规范化精确匹配 (EM) | 原始字符串 EM | MAE (IDR) | 说明 |
-| --- | ---: | ---: | ---: | ---: | --- |
-| `total` | 98 | **100.00%** | 88.78% | `0.0` | 小票应付总额 |
-| `subtotal` | 67 | **97.01%** | 85.07% | `0.0` | 空值一致率 100.00% |
-| `tax` | 47 | **97.87%** | 87.23% | `0.0` | 空值一致率 100.00% |
-| `currency` | 100 | **98.00%** | — | — | CORD v2 预期币种为 `IDR` |
-| `line_items`（品名+金额） | 100 | **F1 = 79.96%** | — | — | P=78.09% / R=85.25%（仅品名 F1：81.96%） |
+| 切分 / 批次 | 模型 | 样本数 `n` | 合法 JSON | `total` EM | `subtotal` EM | `tax` EM | `currency` EM | `line_items` F1 | 单张均价 | 延迟 p50 (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `dev` (`dev-v0.2`) | `deepseek/deepseek-v4.1-flash-1214` | `100/100` | `100.00%` | `100.00%` | `97.01%` | `97.87%` | `98.00%` | `79.96%` | `$0.000179` | `4,426.5` |
+| `test`（终测全量） | `deepseek/deepseek-v4.1-flash-1214` | `100/100` | **99.00%** | **98.95%** | **92.31%** | **97.56%** | **97.00%** | **76.38%** | `$0.000204` | `4,780.5` |
+| `test`（同前缀对照） | `deepseek/deepseek-v4.1-flash-1214` | `12/100` | `100.00%` | `100.00%` | `100.00%` | `100.00%` | `100.00%` | `79.17%` | `$0.000194` | `4,895.5` |
+| `test`（同前缀对照） | `anthropic/claude-fable-5.2` | `12/100` | `100.00%` | `100.00%` | `100.00%` | `100.00%` | `100.00%` | `79.17%` | `$0.041342` | `9,583.0` |
 
-- **本轮花费与延迟：** 总花费 `$0.017922 USD`（均值 `$0.000179` / 张），消耗 `179,472` tokens，延迟 p50 `4.43 秒` / p95 `8.44 秒`。
+### 2. 制度合规评测 — `policy-dev`（65 条）对比 `policy-heldout`（35 条终测）
 
-### 2. 制度合规三方案横向对照 — `policy-dev`（`week4-baselines-v0.1`，65 条合成单）
+报告来源：[week4-baselines-v0.1.md](eval/results/week4-baselines-v0.1.md) · [week7-final-eval-v1.0.md](eval/results/week7-final-eval-v1.0.md) · 冻结制度 `policy-v0.1`（30 条条款）
 
-报告来源：[eval/results/week4-baselines-v0.1.md](eval/results/week4-baselines-v0.1.md) · 冻结制度 `policy-v0.1`（30 条条款，SHA-256 `7df2a345...`）
+| 切分 | 方案 | 模型 | `n` | 三分类准确率 | 违规 F1 | 条款 Micro F1 | 幻觉条款率 | 总花费 (USD) | 延迟 p50 / p95 (ms) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `policy-dev` | `deterministic` | `deterministic-rules-v0.1` | `65` | `98.46%` | `98.31%` | `98.08%` | `0.00%` | `$0.000000` | `0.05` / `0.09` |
+| `policy-dev` | `prompt-full` | `deepseek/deepseek-v4.1-flash-1214` | `65` | `86.15%` | `91.80%` | `81.60%` | `0.00%` | `$0.026464` | `5,181.0` / `19,444.4` |
+| `policy-dev` | `prompt-retrieval` | `deepseek/deepseek-v4.1-flash-1214` | `65` | `81.54%` | `87.72%` | `81.48%` | `0.00%` | `$0.021882` | `3,993.0` / `15,258.6` |
+| `policy-heldout` | `deterministic` | `deterministic-rules-v0.1` | `35/35` | **94.29%** | **93.33%** | **92.86%** | `0.00%` | **`$0.000000`** | **`0.06`** / **`0.13`** |
+| `policy-heldout` | `prompt-full` | `deepseek/deepseek-v4.1-flash-1214` | `35/35` | `80.00%` | `90.32%` | `81.82%` | `0.00%` | `$0.013612` | `5,237.0` / `34,676.1` |
+| `policy-heldout` | `prompt-retrieval` | `deepseek/deepseek-v4.1-flash-1214` | `35/35` | `74.29%` | `81.25%` | `74.19%` | `0.00%` | `$0.012380` | `3,976.0` / `31,313.6` |
+| `policy-heldout`\* | `prompt-full` | `anthropic/claude-fable-5.2` | `6/35` | `83.33%` | `80.00%` | `80.00%` | `0.00%` | `$0.811304` | `9,130.0` / `15,802.5` |
 
-| 方案 | 引擎 / 模型 | 三分类准确率 | 违规 F1 | 条款引用 Micro F1 | 幻觉条款率 | 总 Token | 单单均价 / 总花费 (USD) | 延迟 p50 / p95 (ms) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `deterministic` | `deterministic-rules-v0.1` | **98.46%** | **98.31%** | **98.08%** | `0.00%` (0) | `0` | `$0.000000` / `$0.000000` | `0.05` / `0.09` |
-| `prompt-full` | `deepseek/deepseek-v4.1-flash-1214` | `86.15%` | `91.80%` | `81.60%` | `0.00%` (0) | `524,125` | `$0.000407` / `$0.026464` | `5,181.0` / `19,444.4` |
-| `prompt-retrieval` (Top-8) | `deepseek/deepseek-v4.1-flash-1214` | `81.54%` | `87.72%` | `81.48%` | `0.00%` (0) | `211,690` | `$0.000337` / `$0.021882` | `3,993.0` / `15,258.6` |
-
-> **为什么采用「确定性引擎为主 + LLM 语义兜底为辅」：** 确定性引擎在准确率上高出纯全文 Prompt **+12.31 个百分点**、条款引用 Micro F1 高出 **+16.48 个百分点**、延迟低约 **10 万倍**、运行成本为 **`$0.00`**；同时，边界案例 `CLM-PDEV-017`（极简小票品名 `DEPT02` 误报为交通费）真实展示了 LLM 语义理解的互补价值，详见 [系统架构](docs/architecture.zh-CN.md) 与 [失败案例复盘](docs/failure-cases.zh-CN.md)。
+*\*为严守第 7 周 `$1.60` 预算硬上限（避免触发 402），`anthropic/claude-fable-5.2` 在预算内运行了确定性前缀（`policy-heldout` 前 `n=6/35`、`test` 前 `n=12/100`），同前缀各方案公平对照详见 [week7-final-eval-v1.0.md](eval/results/week7-final-eval-v1.0.md)。值得注意的是，在 `CLM-PHO-005`（`cord-v2-train-077`）上，Claude Fable 5.2 精准识破了本地化非餐饮简写（`M/POKO STD XXL5` 婴儿纸尿裤），而在 `test` 收据抽取同前缀上 DeepSeek Flash 以 **1/213 的成本** 打平了 Claude Fable 5.2。*
 
 ### 3. 中英文提示注入对抗测试（`week4-injection-v0.1`，12 条攻击用例）
 
@@ -84,7 +85,7 @@ flowchart LR
 - 为合成公司 `LumenGrid Technologies` 与员工 `Alex Chen (HR-EMP-00001)` 真实创建 2 张 Draft `Expense Claim`：**`HR-EXP-2026-00001`**（`CLM-PDEV-001`，`USD 4.44`）与 **`HR-EXP-2026-00002`**（`CLM-PDEV-002`，`USD 1.11`）。
 - 立即重推 `CLM-PDEV-001` 准确命中幂等防重标记 `[expense-audit-agent:claim_id=CLM-PDEV-001]`（`created=false, deduplicated=true`，零重复建单）。
 - 经实时 REST `GET /api/resource/Expense%20Claim/<name>` 回查确认两单均为 **`docstatus == 0`（`Draft`）**；代码层硬禁止任何 `docstatus != 0` 写入，并在发请求前直接拒绝 `LG-EXP-8.2` 注入单。
-- **截至第 6 周累计外部 LLM 总花费：** **`$0.084578 / $10.00 USD`**（第 3、5、6 周均为 `$0.00`）。
+- **全 7 周累计外部 LLM 总花费（MVP 收官）：** **`$1.573889 / $10.00 USD`**（第 1–6 周 `$0.084578`；第 7 周双模型终测 `$1.489311`）。
 
 ---
 

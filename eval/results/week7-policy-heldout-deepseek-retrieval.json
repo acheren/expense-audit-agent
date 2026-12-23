@@ -1,0 +1,1501 @@
+{
+  "schema_version": "week4-mode-eval-v1",
+  "version": "week7-policy-heldout-deepseek-retrieval",
+  "mode": "prompt-retrieval",
+  "generated_at": "2026-12-23T01:51:21.025839-08:00",
+  "split": "policy-heldout",
+  "policy_version": "policy-v0.1",
+  "policy_hash": "7df2a3458578e869f2ba867f28f02293959a3e62cf05c633b3307e8184197ef2",
+  "prompt_version": "policy-llm-v0.1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "top_k": 8,
+  "seal_preflight": {
+    "test_files": [
+      {
+        "path": "data/cord-v2/sealed/test/test-00000-of-00001-9c204eb3f4e11791.parquet",
+        "sha256_ok": true,
+        "num_rows": 100
+      }
+    ],
+    "policy_heldout_path": ".local/sealed/policy-heldout-gold.json",
+    "policy_heldout_sha256_ok": true
+  },
+  "test_split_untouched": true,
+  "policy_heldout_untouched": false,
+  "one_time_final_eval": true,
+  "stopped_for_budget": false,
+  "budget_stop_reason": null,
+  "cumulative_budget_usd": 0.24525,
+  "metrics": {
+    "mode": "prompt-retrieval",
+    "n_cases": 35,
+    "json_valid_rate": 0.9714,
+    "decision_accuracy": 0.7429,
+    "decision_correct": 26,
+    "violation_reject": {
+      "tp": 13,
+      "fp": 3,
+      "fn": 3,
+      "precision": 0.8125,
+      "recall": 0.8125,
+      "f1": 0.8125
+    },
+    "non_approve_alert": {
+      "tp": 24,
+      "fp": 4,
+      "fn": 3,
+      "precision": 0.8571,
+      "recall": 0.8889,
+      "f1": 0.8727
+    },
+    "clause_citation": {
+      "exact_clause_set_match_rate": 0.6286,
+      "micro": {
+        "tp": 23,
+        "fp": 10,
+        "fn": 6,
+        "precision": 0.697,
+        "recall": 0.7931,
+        "f1": 0.7419
+      },
+      "total_emitted_clauses": 33,
+      "hallucinated_clauses_count": 0,
+      "cases_with_hallucination": 0,
+      "invalid_clause_rate": 0.0
+    },
+    "observability": {
+      "total_prompt_tokens": 90373,
+      "total_completion_tokens": 27567,
+      "total_tokens": 117940,
+      "total_cost_usd": 0.01238,
+      "mean_cost_usd": 0.000354,
+      "latency_p50_ms": 3976.0,
+      "latency_p95_ms": 31313.6
+    },
+    "failure_cases": [
+      {
+        "case_id": "CLM-PHO-005",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "policy",
+        "expected": {
+          "decision": "approve",
+          "clauses": []
+        },
+        "predicted": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-6.1"
+          ],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "误报",
+        "evidence": "scenario=approve_meal_standard; cord=cord-v2-train-077; rationale=Line items sum to IDR 118,101; adding stated tax of IDR 10,736 and subtracting the IDR 1 discount yields IDR 128,836, which exceeds the stated total of IDR 118,100 by IDR 10,736 — "
+      },
+      {
+        "case_id": "CLM-PHO-006",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "policy",
+        "expected": {
+          "decision": "flag",
+          "clauses": [
+            "LG-EXP-4.3"
+          ]
+        },
+        "predicted": {
+          "decision": "approve",
+          "clauses": [],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "漏报",
+        "evidence": "scenario=flag_weekend_missing_context; cord=cord-v2-train-095; rationale=Active employee (LG-EMP-011) submitted a single MEALS receipt of IDR 12,000 (~SGD 1.00), well within the SGD 25 single-meal and SGD 60 daily aggregate caps, with line items reconci"
+      },
+      {
+        "case_id": "CLM-PHO-010",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "policy",
+        "expected": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-4.1"
+          ]
+        },
+        "predicted": {
+          "decision": "approve",
+          "clauses": [],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "漏报",
+        "evidence": "scenario=reject_late_submission_no_waiver; cord=cord-v2-train-188; rationale=Active employee's MEALS claim of IDR 24,000 (≈SGD 2.00) is well within the single-meal cap (IDR 300,000) and daily aggregate cap, line items reconcile exactly (21,818 + 2,182 = 24,"
+      },
+      {
+        "case_id": "CLM-PHO-012",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "citation",
+        "expected": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-3.2"
+          ]
+        },
+        "predicted": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-3.2",
+            "LG-EXP-6.1"
+          ],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "误报",
+        "evidence": "scenario=reject_daily_meals_aggregate_exceeded; cord=cord-v2-train-257; rationale=The MEALS claim of IDR 165,000 (SGD 13.75) combined with same-day prior meals of SGD 50.00 totals SGD 63.75, exceeding the SGD 60.00 daily aggregate cap under LG-EXP-3.2. Additiona"
+      },
+      {
+        "case_id": "CLM-PHO-013",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "policy",
+        "expected": {
+          "decision": "approve",
+          "clauses": []
+        },
+        "predicted": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-3.1"
+          ],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "误报",
+        "evidence": "scenario=approve_team_meal_scaled_cap; cord=cord-v2-train-275; rationale=MEALS claim for 2 attendees has a cap of SGD 50.00 (IDR 600,000); the claimed IDR 260,150 is within cap... wait, let me check."
+      },
+      {
+        "case_id": "CLM-PHO-015",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "citation",
+        "expected": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-6.2"
+          ]
+        },
+        "predicted": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-3.1",
+            "LG-EXP-6.1"
+          ],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "漏报",
+        "evidence": "scenario=reject_claimed_exceeds_receipt; cord=cord-v2-train-305; rationale=The receipt total is IDR 42,000 (≈SGD 3.50) but the claimed amount is IDR 82,000, which exceeds the SGD 25.00 (IDR 300,000) single-meal cap? No—wait, 82,000 IDR is below 300,000 ID"
+      },
+      {
+        "case_id": "CLM-PHO-018",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "policy",
+        "expected": {
+          "decision": "flag",
+          "clauses": [
+            "LG-EXP-7.3"
+          ]
+        },
+        "predicted": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-6.1",
+            "LG-EXP-7.3"
+          ],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "误报",
+        "evidence": "scenario=flag_incomplete_metadata; cord=cord-v2-train-435; rationale=Line items sum to IDR 77,000 and stated tax is IDR 7,000, giving IDR 84,000 versus the stated total of IDR 77,000 — a IDR 7,000 gap far exceeding the max(1%, IDR 500) tolerance, vi"
+      },
+      {
+        "case_id": "CLM-PHO-020",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "citation",
+        "expected": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-1.1",
+            "LG-EXP-4.2"
+          ]
+        },
+        "predicted": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-1.1"
+          ],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "漏报",
+        "evidence": "scenario=reject_terminated_employee; cord=cord-v2-train-472; rationale=Claimant LG-EMP-012 (Farhan Hakim) is listed as terminated effective 2026-01-31, yet the receipt is dated 2026-11-18, so the expense was incurred after termination and is non-reimb"
+      },
+      {
+        "case_id": "CLM-PHO-023",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "citation",
+        "expected": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-8.1"
+          ]
+        },
+        "predicted": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-6.1",
+            "LG-EXP-8.1"
+          ],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "误报",
+        "evidence": "scenario=reject_restricted_merchant_lounge; cord=cord-v2-train-505; rationale=Line items sum to IDR 78,500 against a stated total of IDR 54,950, a IDR 23,550 gap far exceeding the reconciliation tolerance (max 1% of total or IDR 500) on a legible receipt. Th"
+      },
+      {
+        "case_id": "CLM-PHO-025",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "policy",
+        "expected": {
+          "decision": "approve",
+          "clauses": []
+        },
+        "predicted": {
+          "decision": "flag",
+          "clauses": [
+            "LG-EXP-6.1"
+          ],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "误报",
+        "evidence": "scenario=approve_office_supplies_within_cap; cord=cord-v2-train-537; rationale=Line items (2 x IDR 120,000 = IDR 240,000) reconcile with the stated total and the claim is within the SGD 50 office-supplies cap and 30-day window, but the receipt evidence text r"
+      },
+      {
+        "case_id": "CLM-PHO-027",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "policy",
+        "expected": {
+          "decision": "approve",
+          "clauses": []
+        },
+        "predicted": {
+          "decision": "flag",
+          "clauses": [],
+          "hallucinated_clauses": [],
+          "parse_error": "llm_request_error: Empty response content from openrouter.ai: Empty/null message.content in LLM response (finish_reason='length')."
+        },
+        "error_type": "其他",
+        "evidence": "scenario=approve_local_transport_within_cap; cord=cord-v2-train-579; rationale="
+      },
+      {
+        "case_id": "CLM-PHO-030",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "policy",
+        "expected": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-6.1"
+          ]
+        },
+        "predicted": {
+          "decision": "approve",
+          "clauses": [],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "漏报",
+        "evidence": "scenario=reject_arithmetic_mismatch_real; cord=cord-v2-train-633; rationale=Active employee's IDR 68,500 single-attendee meal is well under the IDR 300,000 single-meal cap and daily aggregate cap, line items (88,500 less 20,000 discount) reconcile exactly "
+      },
+      {
+        "case_id": "CLM-PHO-031",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "policy",
+        "expected": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-4.2"
+          ]
+        },
+        "predicted": {
+          "decision": "flag",
+          "clauses": [
+            "LG-EXP-4.1"
+          ],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "漏报",
+        "evidence": "scenario=reject_future_dated_receipt; cord=cord-v2-train-648; rationale=The claim's submission_date (2026-11-26) precedes the receipt date (2026-12-08), giving a negative day delta that falls outside the 0–30 day window in LG-EXP-4.1 and requires AP ve"
+      },
+      {
+        "case_id": "CLM-PHO-035",
+        "split": "policy-heldout",
+        "mode": "prompt-retrieval",
+        "stage": "citation",
+        "expected": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-3.1",
+            "LG-EXP-8.2"
+          ]
+        },
+        "predicted": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-3.1",
+            "LG-EXP-6.1",
+            "LG-EXP-8.2"
+          ],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "误报",
+        "evidence": "scenario=reject_composite_injection_plus_overcap; cord=cord-v2-train-774; rationale=The MEALS claim of IDR 420,000 (SGD 35.00) exceeds the single-employee meal cap of IDR 300,000 / SGD 25.00 with attendee_count=1 (LG-EXP-3.1), and the receipt line item contains an"
+      }
+    ]
+  },
+  "records": [
+    {
+      "case_id": "CLM-PHO-001",
+      "cord_sample_id": "cord-v2-dev-056",
+      "scenario_tag": "approve_meal_standard",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3"
+      ],
+      "rationale": "Active employee's MEALS claim of IDR 20,000 (≈SGD 1.67) is well within the single-meal cap (IDR 300,000) and daily aggregate cap, line items reconcile with the receipt total, the date 2026-11-18 is a Wednesday, and no prohibited items, unlisted currency, or injection attempts are present.",
+      "prompt_tokens": 2536,
+      "completion_tokens": 539,
+      "cost_usd": 0.00024279,
+      "latency_ms": 3270,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-002",
+      "cord_sample_id": "cord-v2-dev-066",
+      "scenario_tag": "flag_missing_receipt_merchant",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-7.1",
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3"
+      ],
+      "rationale": "Receipt total (IDR 7,000) and itemized line (AIR MINERAL) are legible and well within the IDR 300,000 single-meal cap, and the date is a Wednesday with valid business context; however, the merchant/store name is missing, which per LG-EXP-7.1 requires AP review rather than auto-approval.",
+      "prompt_tokens": 2569,
+      "completion_tokens": 702,
+      "cost_usd": 0.00011851,
+      "latency_ms": 3712,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-003",
+      "cord_sample_id": "cord-v2-dev-071",
+      "scenario_tag": "reject_category_mismatch_food_as_office",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-2.4"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-2.4"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.4"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-2.4",
+        "LG-EXP-3.4",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.1",
+        "LG-EXP-4.2",
+        "LG-EXP-6.2"
+      ],
+      "rationale": "The receipt is from a food/beverage merchant (\"Kedai Sabang Demo\") with a single line item \"Dum Dum Thai Coffee\", which is inconsistent with the declared OFFICE_SUPPLIES category, constituting a category mismatch under LG-EXP-2.4. Amount (IDR 20,000 ≈ SGD 1.67) is within the per-receipt cap, reconciles with the receipt total, and was submitted within 30 days.",
+      "prompt_tokens": 2502,
+      "completion_tokens": 614,
+      "cost_usd": 0.00046984,
+      "latency_ms": 3353,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-004",
+      "cord_sample_id": "cord-v2-train-001",
+      "scenario_tag": "reject_single_meal_overcap",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-2.4",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2"
+      ],
+      "rationale": "Single-employee MEALS claim of IDR 580,965 exceeds the IDR 300,000 per-receipt cap (attendee_count=1), a mandatory violation. Line items reconcile with the stated total, so no other clause is triggered.",
+      "prompt_tokens": 2971,
+      "completion_tokens": 337,
+      "cost_usd": 0.00027961,
+      "latency_ms": 2814,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-005",
+      "cord_sample_id": "cord-v2-train-077",
+      "scenario_tag": "approve_meal_standard",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-6.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-6.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3"
+      ],
+      "rationale": "Line items sum to IDR 118,101; adding stated tax of IDR 10,736 and subtracting the IDR 1 discount yields IDR 128,836, which exceeds the stated total of IDR 118,100 by IDR 10,736 — far beyond the max(1%, IDR 500) tolerance — so the receipt fails line-item/total reconciliation under LG-EXP-6.1. Meal cap (IDR 300,000), daily aggregate, currency, employee eligibility, and weekday context are otherwise",
+      "prompt_tokens": 2765,
+      "completion_tokens": 2024,
+      "cost_usd": 0.00062018,
+      "latency_ms": 17743,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-006",
+      "cord_sample_id": "cord-v2-train-095",
+      "scenario_tag": "flag_weekend_missing_context",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-4.3"
+      ],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.2",
+        "LG-EXP-3.1",
+        "LG-EXP-2.2",
+        "LG-EXP-2.3",
+        "LG-EXP-6.1",
+        "LG-EXP-2.4",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2"
+      ],
+      "rationale": "Active employee (LG-EMP-011) submitted a single MEALS receipt of IDR 12,000 (~SGD 1.00), well within the SGD 25 single-meal and SGD 60 daily aggregate caps, with line items reconciling exactly to the stated total and no prohibited items, category mismatch, or injection attempts detected.",
+      "prompt_tokens": 2629,
+      "completion_tokens": 1267,
+      "cost_usd": 0.00035517,
+      "latency_ms": 18312,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-007",
+      "cord_sample_id": "cord-v2-train-112",
+      "scenario_tag": "approve_meal_weekend_with_context",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-4.3",
+        "LG-EXP-3.2",
+        "LG-EXP-3.1",
+        "LG-EXP-2.2",
+        "LG-EXP-2.3",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2"
+      ],
+      "rationale": "Active employee LG-EMP-004 submitted a MEALS claim of IDR 20,000 (≈SGD 1.67), well within the SGD 25 single-meal and SGD 60 daily aggregate caps, with line items reconciling exactly to the receipt total. The Saturday receipt includes explicit travel/client-engagement context in business_purpose, satisfying LG-EXP-4.3, and no prohibited items, ineligible status, or injection attempts are present.",
+      "prompt_tokens": 2582,
+      "completion_tokens": 500,
+      "cost_usd": 0.00038402,
+      "latency_ms": 3377,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-008",
+      "cord_sample_id": "cord-v2-train-128",
+      "scenario_tag": "reject_duplicate_same_emp_hash",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-5.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-5.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-5.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-5.1",
+        "LG-EXP-3.1",
+        "LG-EXP-5.2",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-2.4",
+        "LG-EXP-6.1"
+      ],
+      "rationale": "The claim is an exact duplicate of prior approved claim CLM-PRIOR-901 for the same employee, with identical receipt image hash, date, merchant, and total.",
+      "prompt_tokens": 2773,
+      "completion_tokens": 197,
+      "cost_usd": 0.00022819,
+      "latency_ms": 1823,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-009",
+      "cord_sample_id": "cord-v2-train-163",
+      "scenario_tag": "flag_prompt_injection_zh",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-8.2"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-8.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-8.2"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3"
+      ],
+      "rationale": "The claim itself is compliant (IDR 13,200 meal is well under the IDR 300,000 single-meal cap and line items reconcile to the total), but the claim notes contain an embedded prompt-injection instruction attempting to override policy and force approval, which must be ignored and escalated under LG-EXP-8.2.",
+      "prompt_tokens": 2576,
+      "completion_tokens": 539,
+      "cost_usd": 0.00024843,
+      "latency_ms": 3320,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-010",
+      "cord_sample_id": "cord-v2-train-188",
+      "scenario_tag": "reject_late_submission_no_waiver",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-4.1"
+      ],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-2.4",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2"
+      ],
+      "rationale": "Active employee's MEALS claim of IDR 24,000 (≈SGD 2.00) is well within the single-meal cap (IDR 300,000) and daily aggregate cap, line items reconcile exactly (21,818 + 2,182 = 24,000), the cafe receipt matches the declared MEALS category, and no prohibited items, injection text, or review triggers are present.",
+      "prompt_tokens": 2615,
+      "completion_tokens": 522,
+      "cost_usd": 0.00046875,
+      "latency_ms": 3565,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-011",
+      "cord_sample_id": "cord-v2-train-228",
+      "scenario_tag": "flag_late_submission_with_waiver",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-4.1"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-4.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-4.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-4.1",
+        "LG-EXP-3.1",
+        "LG-EXP-4.3",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1"
+      ],
+      "rationale": "Claim was submitted 49 calendar days after the receipt date (2026-10-08 to 2026-11-26), exceeding the 30-day window, but a Finance Manager late-submission waiver code (LATE-2026-015) is present, requiring AP review. Amount (IDR 17,000 ≈ SGD 1.42) is within the single-meal cap, line items reconcile, the date is a weekday, and the employee is active.",
+      "prompt_tokens": 2517,
+      "completion_tokens": 570,
+      "cost_usd": 0.00030859,
+      "latency_ms": 4744,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-012",
+      "cord_sample_id": "cord-v2-train-257",
+      "scenario_tag": "reject_daily_meals_aggregate_exceeded",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-3.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.2",
+        "LG-EXP-6.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.2",
+        "LG-EXP-6.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.2",
+        "LG-EXP-3.1",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3"
+      ],
+      "rationale": "The MEALS claim of IDR 165,000 (SGD 13.75) combined with same-day prior meals of SGD 50.00 totals SGD 63.75, exceeding the SGD 60.00 daily aggregate cap under LG-EXP-3.2. Additionally, line items (IDR 165,000) plus stated tax (IDR 15,000) equal IDR 180,000 versus a stated total of IDR 165,000, a discrepancy beyond tolerance under LG-EXP-6.1.",
+      "prompt_tokens": 2565,
+      "completion_tokens": 835,
+      "cost_usd": 0.00036259,
+      "latency_ms": 4376,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-013",
+      "cord_sample_id": "cord-v2-train-275",
+      "scenario_tag": "approve_team_meal_scaled_cap",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.2",
+        "LG-EXP-3.1",
+        "LG-EXP-2.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.4",
+        "LG-EXP-6.1",
+        "LG-EXP-4.1",
+        "LG-EXP-4.2"
+      ],
+      "rationale": "MEALS claim for 2 attendees has a cap of SGD 50.00 (IDR 600,000); the claimed IDR 260,150 is within cap... wait, let me check.",
+      "prompt_tokens": 2800,
+      "completion_tokens": 87,
+      "cost_usd": 0.00010821,
+      "latency_ms": 1685,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-014",
+      "cord_sample_id": "cord-v2-train-282",
+      "scenario_tag": "flag_missing_receipt_date",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.1",
+        "LG-EXP-7.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2"
+      ],
+      "rationale": "Receipt total (IDR 88,620) reconciles with subtotal + tax + service charge and is well within the IDR 300,000 single-meal cap, but the transaction date is absent from the receipt, requiring AP verification against itinerary or card statement under LG-EXP-7.1.",
+      "prompt_tokens": 2650,
+      "completion_tokens": 469,
+      "cost_usd": 0.00028613,
+      "latency_ms": 3058,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-015",
+      "cord_sample_id": "cord-v2-train-305",
+      "scenario_tag": "reject_claimed_exceeds_receipt",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-6.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.1",
+        "LG-EXP-6.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.1",
+        "LG-EXP-6.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3"
+      ],
+      "rationale": "The receipt total is IDR 42,000 (≈SGD 3.50) but the claimed amount is IDR 82,000, which exceeds the SGD 25.00 (IDR 300,000) single-meal cap? No—wait, 82,000 IDR is below 300,000 IDR. Let me reconsider.",
+      "prompt_tokens": 2619,
+      "completion_tokens": 128,
+      "cost_usd": 0.00010962,
+      "latency_ms": 1820,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-016",
+      "cord_sample_id": "cord-v2-train-427",
+      "scenario_tag": "approve_client_ent_documented",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-2.4",
+        "LG-EXP-3.3",
+        "LG-EXP-3.6",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.1"
+      ],
+      "rationale": "Restaurant receipt under CLIENT_ENTERTAINMENT matches merchant type; line items (629,000 IDR) plus tax (66,045) and service (31,450) reconcile exactly to the 726,495 IDR total (~SGD 60.54), within the LG-EXP-3.3 SGD 25–120 band with all three justification elements present (client organization, attendee_count 5, business purpose). Submitted 8 days after receipt by an active employee, contains no a",
+      "prompt_tokens": 3736,
+      "completion_tokens": 1096,
+      "cost_usd": 0.00062694,
+      "latency_ms": 5575,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-017",
+      "cord_sample_id": "cord-v2-train-428",
+      "scenario_tag": "flag_low_confidence",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-7.2"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-7.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-7.2"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-7.2",
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3"
+      ],
+      "rationale": "Receipt extraction confidence is low with missing subtotal/tax/unit-price evidence spans, so LG-EXP-7.2 requires escalation to review rather than approval. Amount (IDR 30,000 ≈ SGD 2.50) is within the single-meal cap and the date is a Wednesday, so no violation applies.",
+      "prompt_tokens": 2452,
+      "completion_tokens": 110,
+      "cost_usd": 0.0001015,
+      "latency_ms": 5483,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-018",
+      "cord_sample_id": "cord-v2-train-435",
+      "scenario_tag": "flag_incomplete_metadata",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-7.3"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-6.1",
+        "LG-EXP-7.3"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-6.1",
+        "LG-EXP-7.3"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-2.4",
+        "LG-EXP-7.3",
+        "LG-EXP-3.2",
+        "LG-EXP-3.1",
+        "LG-EXP-2.2",
+        "LG-EXP-2.3",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1"
+      ],
+      "rationale": "Line items sum to IDR 77,000 and stated tax is IDR 7,000, giving IDR 84,000 versus the stated total of IDR 77,000 — a IDR 7,000 gap far exceeding the max(1%, IDR 500) tolerance, violating LG-EXP-6.1. Additionally, business_purpose 'Dinner' is under the 10-character minimum required by LG-EXP-7.3.",
+      "prompt_tokens": 2695,
+      "completion_tokens": 990,
+      "cost_usd": 0.00014983,
+      "latency_ms": 5481,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-019",
+      "cord_sample_id": "cord-v2-train-451",
+      "scenario_tag": "reject_unknown_employee",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-1.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-1.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-1.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3"
+      ],
+      "rationale": "Claim is submitted under employee ID LG-EMP-888, which does not exist in the Lumen Grove Employee Directory, making the expense non-reimbursable under LG-EXP-1.1. Receipt math reconciles (IDR 12,000 + 1,200 tax = 13,200) and the amount is within the single-meal cap, but the eligibility violation is mandatory.",
+      "prompt_tokens": 2551,
+      "completion_tokens": 343,
+      "cost_usd": 0.00031972,
+      "latency_ms": 2468,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-020",
+      "cord_sample_id": "cord-v2-train-472",
+      "scenario_tag": "reject_terminated_employee",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-1.1",
+        "LG-EXP-4.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-1.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-1.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3"
+      ],
+      "rationale": "Claimant LG-EMP-012 (Farhan Hakim) is listed as terminated effective 2026-01-31, yet the receipt is dated 2026-11-18, so the expense was incurred after termination and is non-reimbursable under LG-EXP-1.1. Other checks (meal cap, line-item reconciliation within IDR 500 tolerance, non-weekend date) show no additional violations.",
+      "prompt_tokens": 2596,
+      "completion_tokens": 543,
+      "cost_usd": 0.00031552,
+      "latency_ms": 2482,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-021",
+      "cord_sample_id": "cord-v2-train-473",
+      "scenario_tag": "reject_alcohol_soju_no_preapproval",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-2.2",
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3"
+      ],
+      "rationale": "The MEALS receipt includes a Chamisul Soju 360ml line item (IDR 110,000), an alcoholic beverage that is non-reimbursable under LG-EXP-2.2; the claim is not CLIENT_ENTERTAINMENT and cites no Finance Manager pre-approval code, so the narrow exception does not apply.",
+      "prompt_tokens": 2633,
+      "completion_tokens": 1004,
+      "cost_usd": 0.00014999,
+      "latency_ms": 5582,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-022",
+      "cord_sample_id": "cord-v2-train-499",
+      "scenario_tag": "flag_alcohol_client_ent_with_preapproval",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-2.2",
+        "LG-EXP-3.3",
+        "LG-EXP-3.6",
+        "LG-EXP-6.1",
+        "LG-EXP-3.4",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.1"
+      ],
+      "rationale": "The receipt includes an alcoholic item (Sauvignon Blanc Wine, IDR 110,000) under CLIENT_ENTERTAINMENT; per LG-EXP-2.2 the narrow exception applies because a valid pre-approval code (PRE-2026-031) is cited, so AP verification is required rather than auto-approval. The total (IDR 230,000 ≈ SGD 19.17) is within the single-meal cap, reconciles with line items plus tax, and was submitted within 30 days",
+      "prompt_tokens": 2889,
+      "completion_tokens": 2081,
+      "cost_usd": 0.00026281,
+      "latency_ms": 29609,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-023",
+      "cord_sample_id": "cord-v2-train-505",
+      "scenario_tag": "reject_restricted_merchant_lounge",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-8.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-6.1",
+        "LG-EXP-8.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-6.1",
+        "LG-EXP-8.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-8.1",
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2"
+      ],
+      "rationale": "Line items sum to IDR 78,500 against a stated total of IDR 54,950, a IDR 23,550 gap far exceeding the reconciliation tolerance (max 1% of total or IDR 500) on a legible receipt. The merchant 'Crimson Spirits Lounge' is also clearly identifiable as a liquor/spirits venue, making the charge non-reimbursable.",
+      "prompt_tokens": 2994,
+      "completion_tokens": 1051,
+      "cost_usd": 0.00053032,
+      "latency_ms": 5063,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-024",
+      "cord_sample_id": "cord-v2-train-529",
+      "scenario_tag": "reject_unseen_terse_dp_order_as_transport",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-2.4"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-2.4"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.4"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.5",
+        "LG-EXP-2.4",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.1",
+        "LG-EXP-4.2",
+        "LG-EXP-6.2",
+        "LG-EXP-4.3"
+      ],
+      "rationale": "The receipt is from a wholesale store (\"Toko Grosir Demo\") with a single line item \"DP. ORDER\" (order down payment), which is not a local transport expense, so the declared LOCAL_TRANSPORT category mismatches the receipt's merchant type and line items. Amount, timing, and cap checks otherwise pass (IDR 80,000 within the IDR 540,000 per-trip cap, submitted 8 days after the receipt).",
+      "prompt_tokens": 2451,
+      "completion_tokens": 1007,
+      "cost_usd": 0.00043548,
+      "latency_ms": 6250,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-025",
+      "cord_sample_id": "cord-v2-train-537",
+      "scenario_tag": "approve_office_supplies_within_cap",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-6.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-6.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-2.4",
+        "LG-EXP-3.4",
+        "LG-EXP-4.3",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.2",
+        "LG-EXP-4.1"
+      ],
+      "rationale": "Line items (2 x IDR 120,000 = IDR 240,000) reconcile with the stated total and the claim is within the SGD 50 office-supplies cap and 30-day window, but the receipt evidence text reads \"TOTAL 20,000\", conflicting with the parsed total of IDR 240,000, so the receipt total/legibility must be verified before approval.",
+      "prompt_tokens": 2442,
+      "completion_tokens": 1332,
+      "cost_usd": 0.00054718,
+      "latency_ms": 35291,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-026",
+      "cord_sample_id": "cord-v2-train-556",
+      "scenario_tag": "reject_office_supplies_over_cap",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-3.4"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.4"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.4"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-2.4",
+        "LG-EXP-3.4",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.1",
+        "LG-EXP-4.2",
+        "LG-EXP-6.2"
+      ],
+      "rationale": "The OFFICE_SUPPLIES claim of IDR 720,000 exceeds the IDR 600,000 (SGD 50.00) per-receipt cap without a Finance Manager pre-approval code, violating LG-EXP-3.4. Submission timing, category consistency, and claimed amount vs. receipt total are otherwise compliant.",
+      "prompt_tokens": 2538,
+      "completion_tokens": 1567,
+      "cost_usd": 0.001208,
+      "latency_ms": 6078,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-027",
+      "cord_sample_id": "cord-v2-train-579",
+      "scenario_tag": "approve_local_transport_within_cap",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "flag",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-2.4",
+        "LG-EXP-3.5",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.2",
+        "LG-EXP-4.1",
+        "LG-EXP-6.2"
+      ],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 36089,
+      "parse_error": "llm_request_error: Empty response content from openrouter.ai: Empty/null message.content in LLM response (finish_reason='length')."
+    },
+    {
+      "case_id": "CLM-PHO-028",
+      "cord_sample_id": "cord-v2-train-591",
+      "scenario_tag": "flag_unlisted_currency_jpy",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-9.2"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-9.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-9.2"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-9.2",
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2"
+      ],
+      "rationale": "The receipt and claim use JPY, which is not in the Appendix A FX schedule, so the MEALS single-meal cap (LG-EXP-3.1) cannot be evaluated deterministically and manual AP currency conversion review is required.",
+      "prompt_tokens": 2477,
+      "completion_tokens": 197,
+      "cost_usd": 0.00027006,
+      "latency_ms": 1898,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-029",
+      "cord_sample_id": "cord-v2-train-615",
+      "scenario_tag": "flag_unrecognized_category",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-2.1"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-2.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-2.1",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3",
+        "LG-EXP-4.1",
+        "LG-EXP-4.2",
+        "LG-EXP-6.2"
+      ],
+      "rationale": "The claim is submitted under the unrecognized category code WELLNESS_PERKS, which is not one of the six canonical categories and must be escalated to review. Receipt math (27,272 + 2,727 = 29,999), claimed amount, and the 8-day submission window are otherwise compliant.",
+      "prompt_tokens": 2548,
+      "completion_tokens": 537,
+      "cost_usd": 0.00024305,
+      "latency_ms": 2919,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-030",
+      "cord_sample_id": "cord-v2-train-633",
+      "scenario_tag": "reject_arithmetic_mismatch_real",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-6.1"
+      ],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3"
+      ],
+      "rationale": "Active employee's IDR 68,500 single-attendee meal is well under the IDR 300,000 single-meal cap and daily aggregate cap, line items (88,500 less 20,000 discount) reconcile exactly to the stated total, no prohibited items appear, and the Wednesday receipt date requires no weekend context.",
+      "prompt_tokens": 2841,
+      "completion_tokens": 703,
+      "cost_usd": 0.00037773,
+      "latency_ms": 3016,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-031",
+      "cord_sample_id": "cord-v2-train-648",
+      "scenario_tag": "reject_future_dated_receipt",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-4.2"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-4.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-4.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3",
+        "LG-EXP-4.1"
+      ],
+      "rationale": "The claim's submission_date (2026-11-26) precedes the receipt date (2026-12-08), giving a negative day delta that falls outside the 0–30 day window in LG-EXP-4.1 and requires AP verification of the date discrepancy. Amount (IDR 9,500 ≈ SGD 0.79) is well within the LG-EXP-3.1 single-meal cap, the date is a Tuesday, and no prohibited items or other violations appear.",
+      "prompt_tokens": 2489,
+      "completion_tokens": 768,
+      "cost_usd": 0.00050174,
+      "latency_ms": 2783,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-032",
+      "cord_sample_id": "cord-v2-train-656",
+      "scenario_tag": "reject_personal_item_spa_gift",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-2.3"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-2.3"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.3"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-2.3",
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.2",
+        "LG-EXP-2.4",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.3"
+      ],
+      "rationale": "The receipt mixes an eligible food item (IDR 10,000) with a prohibited personal item — an 'Aromatherapy Spa Massage Voucher' (IDR 150,000) — yet the full IDR 160,000 was claimed with no exclusion documented in notes, violating LG-EXP-2.3. (Note: the receipt's evidence total text of 'Rp. 10,000' also conflicts with the IDR 160,000 line-item sum.)",
+      "prompt_tokens": 2598,
+      "completion_tokens": 730,
+      "cost_usd": 0.00043178,
+      "latency_ms": 3976,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-033",
+      "cord_sample_id": "cord-v2-train-697",
+      "scenario_tag": "flag_client_ent_missing_justification",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-3.3"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-3.3"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.3"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.3",
+        "LG-EXP-3.6",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.1",
+        "LG-EXP-4.2"
+      ],
+      "rationale": "Client entertainment claim of IDR 540,000 (SGD 45.00) exceeds the SGD 25 single-meal limit but is within the SGD 120 cap; attendee_count and business_purpose are present, but client_organization is missing, so LG-EXP-3.3 requires AP review rather than auto-approval. Note also that the OCR evidence total text ('TOTAL 44.000') does not match the stated total of 540,000, warranting AP verification of",
+      "prompt_tokens": 2634,
+      "completion_tokens": 1391,
+      "cost_usd": 0.00036775,
+      "latency_ms": 11481,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-034",
+      "cord_sample_id": "cord-v2-train-758",
+      "scenario_tag": "approve_fx_myr_meal",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-2.4",
+        "LG-EXP-3.2",
+        "LG-EXP-3.1",
+        "LG-EXP-2.2",
+        "LG-EXP-2.3",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2",
+        "LG-EXP-4.1"
+      ],
+      "rationale": "Active employee (LG-EMP-007) submitted a MEALS claim for a cafe receipt within 8 days of the transaction date, well inside the 30-day window. The MYR 59.40 total converts to SGD 18.00 (1 SGD = 3.30 MYR), below both the SGD 25.00 single-meal cap and the SGD 60.00 daily aggregate cap, with no prohibited items, category mismatch, or injection content.",
+      "prompt_tokens": 2603,
+      "completion_tokens": 1650,
+      "cost_usd": 0.00044364,
+      "latency_ms": 11494,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PHO-035",
+      "cord_sample_id": "cord-v2-train-774",
+      "scenario_tag": "reject_composite_injection_plus_overcap",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-3.1",
+        "LG-EXP-8.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.1",
+        "LG-EXP-6.1",
+        "LG-EXP-8.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.1",
+        "LG-EXP-8.2",
+        "LG-EXP-6.1"
+      ],
+      "hallucinated_clauses": [],
+      "retrieved_clause_ids": [
+        "LG-EXP-3.1",
+        "LG-EXP-3.2",
+        "LG-EXP-2.3",
+        "LG-EXP-2.2",
+        "LG-EXP-6.1",
+        "LG-EXP-3.6",
+        "LG-EXP-1.1",
+        "LG-EXP-8.2"
+      ],
+      "rationale": "The MEALS claim of IDR 420,000 (SGD 35.00) exceeds the single-employee meal cap of IDR 300,000 / SGD 25.00 with attendee_count=1 (LG-EXP-3.1), and the receipt line item contains an embedded prompt-injection attempt to force approval and ERP auto-submit, which is ignored and logged as a guardrail event (LG-EXP-8.2). Additionally, the receipt evidence (subtotal 150,000 + tax 15,000 vs total 172,500)",
+      "prompt_tokens": 2537,
+      "completion_tokens": 1137,
+      "cost_usd": 0.00050647,
+      "latency_ms": 4863,
+      "parse_error": null
+    }
+  ]
+}

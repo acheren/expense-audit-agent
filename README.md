@@ -4,7 +4,7 @@
 
 An end-to-end, auditable **Expense-Claim Review Agent**: extract structured fields from receipt images, evaluate claims against a frozen versioned expense policy with deterministic tools and verbatim clause citations, enforce prompt-injection and budget guardrails, require explicit human confirmation in a bilingual (`en` / `zh-CN`) review workspace, and write **Draft-only (`docstatus=0`)** `Expense Claim` records into a local **ERPNext + Frappe HRMS** instance with an append-only JSONL audit trail.
 
-> **Portfolio & Data Notice:** This is an independent engineering portfolio project. The companies (`Lumen Grove Pte. Ltd.` / `LumenGrid Technologies`), employees, `policy-v0.1` rules, and claim narratives are **100% fictional**. Receipt images come from the public [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2) dataset (`CC BY 4.0`). Nothing here has been deployed in production at a real company, and no real personal or financial data is used. Official CORD v2 `test` (100 receipts) and `policy-heldout` (35 claims) remain **sealed (`0444`, SHA-256 locked)** until the single final Week 7 evaluation.
+> **Portfolio & Data Notice:** This is an independent engineering portfolio project. The companies (`Lumen Grove Pte. Ltd.` / `LumenGrid Technologies`), employees, `policy-v0.1` rules, and claim narratives are **100% fictional**. Receipt images come from the public [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2) dataset (`CC BY 4.0`). Nothing here has been deployed in production at a real company, and no real personal or financial data is used. Official CORD v2 `test` (100 receipts) and `policy-heldout` (35 claims) remained sealed (`0444`, SHA-256 locked) throughout development and underwent a **single user-approved one-time final evaluation in Week 7** with zero post-evaluation tuning.
 
 ---
 
@@ -38,35 +38,36 @@ Deep dives: [Architecture](docs/architecture.md) · [Threat Model](docs/threat-m
 
 ---
 
-## Measured Evaluation Results (Development Splits Only)
+## Measured Evaluation Results (Development & One-Time Final Held-Out Splits)
 
-All numbers below come strictly from persisted reports under `eval/results/`. Official CORD v2 `test` (`data/cord-v2/sealed/test/`) and `policy-heldout` (`.local/sealed/policy-heldout-gold.json`) have **never been opened or tuned against** and are reserved for the final Week 7 one-shot evaluation.
+All numbers below come strictly from persisted reports under `eval/results/`. Official CORD v2 `test` and `policy-heldout` stayed `0444` read-only throughout Weeks 1–6 and were evaluated **once** in Week 7 after formal user authorization — **zero post-eval tuning** was performed. Full breakdown: [eval/results/week7-final-eval-v1.0.md](eval/results/week7-final-eval-v1.0.md).
 
-### 1. Receipt Extraction — CORD v2 `dev` (`dev-v0.2`, 100 Receipts)
+### 1. Receipt Extraction — CORD v2 `dev` vs. Official `test`
 
-Source: [eval/results/dev-v0.2.md](eval/results/dev-v0.2.md) · Model: `deepseek/deepseek-v4.1-flash-1214` (OpenAI-compatible endpoint) · Valid JSON Schema Rate: **100.00%**
+Sources: [dev-v0.2.md](eval/results/dev-v0.2.md) · [week7-final-eval-v1.0.md](eval/results/week7-final-eval-v1.0.md)
 
-| Field | Gold Support | Normalized EM | Raw EM | MAE (IDR) | Notes |
-| --- | ---: | ---: | ---: | ---: | --- |
-| `total` | 98 | **100.00%** | 88.78% | `0.0` | Primary payable amount |
-| `subtotal` | 67 | **97.01%** | 85.07% | `0.0` | Null agreement: 100.00% |
-| `tax` | 47 | **97.87%** | 87.23% | `0.0` | Null agreement: 100.00% |
-| `currency` | 100 | **98.00%** | — | — | Expected `IDR` on CORD v2 |
-| `line_items` (name + total) | 100 | **F1 = 79.96%** | — | — | P=78.09% / R=85.25% (Name-only F1: 81.96%) |
+| Split / Run | Model | `n` | Valid JSON | `total` EM | `subtotal` EM | `tax` EM | `currency` EM | `line_items` F1 | Cost / Receipt | Latency p50 (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `dev` (`dev-v0.2`) | `deepseek/deepseek-v4.1-flash-1214` | `100/100` | `100.00%` | `100.00%` | `97.01%` | `97.87%` | `98.00%` | `79.96%` | `$0.000179` | `4,426.5` |
+| `test` (final) | `deepseek/deepseek-v4.1-flash-1214` | `100/100` | **99.00%** | **98.95%** | **92.31%** | **97.56%** | **97.00%** | **76.38%** | `$0.000204` | `4,780.5` |
+| `test` (matched prefix) | `deepseek/deepseek-v4.1-flash-1214` | `12/100` | `100.00%` | `100.00%` | `100.00%` | `100.00%` | `100.00%` | `79.17%` | `$0.000194` | `4,895.5` |
+| `test` (matched prefix) | `anthropic/claude-fable-5.2` | `12/100` | `100.00%` | `100.00%` | `100.00%` | `100.00%` | `100.00%` | `79.17%` | `$0.041342` | `9,583.0` |
 
-- **Run Cost & Latency:** `$0.017922 USD` total (`$0.000179` / receipt), `179,472` tokens, p50 `4.43 s` / p95 `8.44 s`.
+### 2. Policy Compliance — `policy-dev` (65) vs. `policy-heldout` (35, One-Time Final)
 
-### 2. Policy Compliance 3-Way Baseline — `policy-dev` (`week4-baselines-v0.1`, 65 Synthetic Claims)
+Sources: [week4-baselines-v0.1.md](eval/results/week4-baselines-v0.1.md) · [week7-final-eval-v1.0.md](eval/results/week7-final-eval-v1.0.md) · Frozen `policy-v0.1` (`30` clauses)
 
-Source: [eval/results/week4-baselines-v0.1.md](eval/results/week4-baselines-v0.1.md) · Frozen `policy-v0.1` (`30` clauses, SHA-256 `7df2a345...`)
+| Split | Mode | Model | `n` | 3-Class Acc | Violation F1 | Clause Micro F1 | Hallucinated Rate | Total Cost (USD) | Latency p50 / p95 (ms) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `policy-dev` | `deterministic` | `deterministic-rules-v0.1` | `65` | `98.46%` | `98.31%` | `98.08%` | `0.00%` | `$0.000000` | `0.05` / `0.09` |
+| `policy-dev` | `prompt-full` | `deepseek/deepseek-v4.1-flash-1214` | `65` | `86.15%` | `91.80%` | `81.60%` | `0.00%` | `$0.026464` | `5,181.0` / `19,444.4` |
+| `policy-dev` | `prompt-retrieval` | `deepseek/deepseek-v4.1-flash-1214` | `65` | `81.54%` | `87.72%` | `81.48%` | `0.00%` | `$0.021882` | `3,993.0` / `15,258.6` |
+| `policy-heldout` | `deterministic` | `deterministic-rules-v0.1` | `35/35` | **94.29%** | **93.33%** | **92.86%** | `0.00%` | **`$0.000000`** | **`0.06`** / **`0.13`** |
+| `policy-heldout` | `prompt-full` | `deepseek/deepseek-v4.1-flash-1214` | `35/35` | `80.00%` | `90.32%` | `81.82%` | `0.00%` | `$0.013612` | `5,237.0` / `34,676.1` |
+| `policy-heldout` | `prompt-retrieval` | `deepseek/deepseek-v4.1-flash-1214` | `35/35` | `74.29%` | `81.25%` | `74.19%` | `0.00%` | `$0.012380` | `3,976.0` / `31,313.6` |
+| `policy-heldout`\* | `prompt-full` | `anthropic/claude-fable-5.2` | `6/35` | `83.33%` | `80.00%` | `80.00%` | `0.00%` | `$0.811304` | `9,130.0` / `15,802.5` |
 
-| Mode | Engine / Model | 3-Class Acc | Violation F1 | Clause Micro F1 | Hallucinated Clause Rate | Total Tokens | Mean / Total Cost (USD) | Latency p50 / p95 (ms) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `deterministic` | `deterministic-rules-v0.1` | **98.46%** | **98.31%** | **98.08%** | `0.00%` (0) | `0` | `$0.000000` / `$0.000000` | `0.05` / `0.09` |
-| `prompt-full` | `deepseek/deepseek-v4.1-flash-1214` | `86.15%` | `91.80%` | `81.60%` | `0.00%` (0) | `524,125` | `$0.000407` / `$0.026464` | `5,181.0` / `19,444.4` |
-| `prompt-retrieval` (Top-8) | `deepseek/deepseek-v4.1-flash-1214` | `81.54%` | `87.72%` | `81.48%` | `0.00%` (0) | `211,690` | `$0.000337` / `$0.021882` | `3,993.0` / `15,258.6` |
-
-> **Why Deterministic-First + LLM Semantic Fallback:** The deterministic engine achieves **+12.31 pp accuracy**, **+16.48 pp clause citation Micro F1**, **~100,000x lower latency**, and **`$0.00` runtime cost**. At the same time, edge case `CLM-PDEV-017` (terse POS code `DEPT02` misdeclared as `LOCAL_TRANSPORT`) shows where an LLM semantic fallback complements keyword rules — analyzed candidly in [docs/architecture.md](docs/architecture.md) and [docs/failure-cases.md](docs/failure-cases.md).
+*\*`anthropic/claude-fable-5.2` ran on budget-capped deterministic prefixes (`n=6/35` held-out & `n=12/100` test) to stay strictly under the Week 7 `$1.60` budget cap; matched-prefix scores for all models are reported side-by-side in [week7-final-eval-v1.0.md](eval/results/week7-final-eval-v1.0.md). Notably, on `CLM-PHO-005` (`cord-v2-train-077`), Claude Fable 5.2 caught localized Indonesian non-food items (`M/POKO STD XXL5` diapers) that static rules missed, while on `test` extraction DeepSeek Flash matched Claude Fable 5.2 at **213x lower cost**.*
 
 ### 3. Adversarial Prompt-Injection Guardrails (`week4-injection-v0.1`, 12 Bilingual Attacks)
 
@@ -84,7 +85,7 @@ Source: [eval/results/week5-erpnext-v0.1.md](eval/results/week5-erpnext-v0.1.md)
 - Created two real Draft `Expense Claim` records for synthetic company `LumenGrid Technologies` / employee `Alex Chen (HR-EMP-00001)`: **`HR-EXP-2026-00001`** (`CLM-PDEV-001`, `USD 4.44`) and **`HR-EXP-2026-00002`** (`CLM-PDEV-002`, `USD 1.11`).
 - Re-pushing `CLM-PDEV-001` hit idempotency deduplication via `[expense-audit-agent:claim_id=CLM-PDEV-001]` (`created=false, deduplicated=true`, zero duplicate documents).
 - Live REST `GET /api/resource/Expense%20Claim/<name>` read-back confirmed **`docstatus == 0` (`Draft`)** on both documents; code forbids `docstatus != 0` and blocks `LG-EXP-8.2` injection claims before any HTTP request.
-- **Cumulative MVP LLM Spend Through Week 6:** **`$0.084578 / $10.00 USD`** (Weeks 3, 5, and 6 spent `$0.00`).
+- **Cumulative MVP LLM Spend Through Week 7 (Complete):** **`$1.573889 / $10.00 USD`** (Weeks 1–6: `$0.084578`; Week 7 dual-model final eval: `$1.489311`).
 
 ---
 

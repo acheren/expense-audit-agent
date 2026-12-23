@@ -65,6 +65,16 @@ class TestCordSealing(unittest.TestCase):
                 with self.assertRaises(SealedSplitAccessError):
                     loader.load_policy_dev_sample(sealed_id)
 
+            # Final-eval read-only helpers must stay blocked unless BOTH flag and manifest approval are true.
+            with self.assertRaises(SealedSplitAccessError):
+                loader.load_sealed_test_samples(allow_unsealed_final_eval=False)
+            with self.assertRaises(SealedSplitAccessError):
+                loader.load_sealed_test_samples(allow_unsealed_final_eval=True)
+            with self.assertRaises(SealedSplitAccessError):
+                loader.load_sealed_policy_heldout_sample("cord-v2-dev-005", allow_unsealed_final_eval=False)
+            with self.assertRaises(SealedSplitAccessError):
+                loader.load_sealed_policy_heldout_sample("cord-v2-dev-005", allow_unsealed_final_eval=True)
+
             integrity = loader.verify_sealed_integrity()
             self.assertTrue(integrity["policy_heldout_sha256_ok"])
             self.assertTrue(integrity["test_files"][0]["sha256_ok"])

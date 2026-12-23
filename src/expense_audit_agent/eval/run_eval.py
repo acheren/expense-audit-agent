@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 import time
 from collections import Counter
@@ -24,10 +25,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
-from expense_audit_agent.data.cord import CordDatasetLoader, DEFAULT_MANIFEST_PATH
+from expense_audit_agent.data.cord import CordDatasetLoader, DEFAULT_MANIFEST_PATH, SealedSplitAccessError
 from expense_audit_agent.eval.dev_eval import DEFAULT_RESULTS_DIR
 from expense_audit_agent.eval.policy_dev_builder import DEFAULT_POLICY_DEV_PATH
-from expense_audit_agent.llm.client import OpenAICompatibleClient
+from expense_audit_agent.llm.client import ENV_LLM_MODEL, OpenAICompatibleClient
 from expense_audit_agent.obs.budget import (
     DEFAULT_USAGE_PATH,
     BudgetExceededError,
@@ -42,6 +43,7 @@ from expense_audit_agent.policy.llm_baselines import (
 )
 
 DEFAULT_INJECTION_CASES_PATH = Path("eval/guardrails/injection-cases-v0.1.json")
+DEFAULT_POLICY_HELDOUT_DATASET_PATH = Path("eval/policy_heldout/policy-heldout-v0.1.json")
 WEEK4_SOFT_STOP_USD = 1.00
 
 
@@ -122,10 +124,43 @@ def _load_locked_policy_dev_cases(
     return cases
 
 
+def _load_locked_policy_heldout_cases(
+    dataset_path: Path = DEFAULT_POLICY_HELDOUT_DATASET_PATH,
+    manifest_path: Path = DEFAULT_MANIFEST_PATH,
+    *,
+    allow_unsealed_final_eval: bool = False,
+) -> List[Dict[str, Any]]:
+    if not allow_unsealed_final_eval:
+        raise SealedSplitAccessError(
+            "Access to sealed `policy-heldout` is forbidden by default. "
+            "Pass --allow-unsealed-final-eval ONLY after explicit user authorization."
+        )
+    manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    if not manifest.get("unseal_approved_by_user"):
+        raise SealedSplitAccessError(
+            "split-manifest.json does not record unseal_approved_by_user=true."
+        )
+    locked_dev_ids = set(manifest["policy_compliance"]["dev_case_ids"])
+    locked_heldout_ids = set(manifest["policy_compliance"]["heldout_case_ids"])
+
+    dataset = json.loads(Path(dataset_path).read_text(encoding="utf-8"))
+    cases: List[Dict[str, Any]] = list(dataset["cases"])
+    seen = {str(c["cord_sample_id"]) for c in cases}
+
+    if seen != locked_heldout_ids:
+        raise ValueError("policy-heldout dataset IDs do not match locked manifest heldout_case_ids.")
+    if not seen.isdisjoint(locked_dev_ids):
+        raise ValueError("Data leak: policy-dev ID detected in policy-heldout dataset.")
+    if any("test" in cid for cid in seen):
+        raise ValueError("Data leak: official test ID detected in policy-heldout dataset.")
+    return cases
+
+
 def compute_mode_metrics(
     *,
     mode: str,
     records: Sequence[Mapping[str, Any]],
+    split: str = "policy-dev",
 ) -> Dict[str, Any]:
     """Compute uniform accuracy, violation F1, citation Micro F1, hallucination rate, cost & latency."""
     n_total = len(records)
@@ -206,7 +241,7 @@ def compute_mode_metrics(
             failure_cases.append(
                 StandardFailureCase(
                     case_id=str(rec["case_id"]),
-                    split="policy-dev",
+                    split=split,
                     mode=mode,
                     stage="citation" if (pred_dec == exp_dec and (pred_valid != exp_clauses or hallucinated)) else "policy",
                     expected={"decision": exp_dec, "clauses": sorted(exp_clauses)},
@@ -263,7 +298,11 @@ def run_mode_evaluation(
     *,
     mode: str,
     version: str,
-    dataset_path: Path = DEFAULT_POLICY_DEV_PATH,
+    split: str = "policy-dev",
+    allow_unsealed_final_eval: bool = False,
+    model_override: Optional[str] = None,
+    limit: Optional[int] = None,
+    dataset_path: Optional[Path] = None,
     manifest_path: Path = DEFAULT_MANIFEST_PATH,
     results_dir: Path = DEFAULT_RESULTS_DIR,
     usage_path: Path = DEFAULT_USAGE_PATH,
@@ -274,15 +313,32 @@ def run_mode_evaluation(
     llm_evaluator: Optional[LLMPolicyBaselineEvaluator] = None,
     reuse_from: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Run one policy-dev evaluation mode (`deterministic`, `prompt-full`, or `prompt-retrieval`)."""
+    """Run one policy evaluation mode (`deterministic`, `prompt-full`, or `prompt-retrieval`)."""
     if mode not in ("deterministic", "prompt-full", "prompt-retrieval"):
         raise ValueError(f"Unsupported evaluation mode: {mode!r}")
+
+    normalized_split = split.strip().lower()
+    if normalized_split not in ("policy-dev", "policy-heldout"):
+        raise ValueError(f"Unsupported policy evaluation split: {split!r}")
 
     seal_check: Optional[Dict[str, Any]] = None
     if verify_seal:
         seal_check = verify_sealed_splits_preflight(manifest_path=manifest_path, loader=loader)
 
-    cases = _load_locked_policy_dev_cases(dataset_path=dataset_path, manifest_path=manifest_path)
+    if normalized_split == "policy-heldout":
+        target_ds = dataset_path if dataset_path is not None else DEFAULT_POLICY_HELDOUT_DATASET_PATH
+        cases = _load_locked_policy_heldout_cases(
+            dataset_path=target_ds,
+            manifest_path=manifest_path,
+            allow_unsealed_final_eval=allow_unsealed_final_eval,
+        )
+    else:
+        target_ds = dataset_path if dataset_path is not None else DEFAULT_POLICY_DEV_PATH
+        cases = _load_locked_policy_dev_cases(dataset_path=target_ds, manifest_path=manifest_path)
+
+    total_split_cases = len(cases)
+    if limit is not None:
+        cases = cases[: max(1, int(limit))]
 
     reused_by_id: Dict[str, Dict[str, Any]] = {}
     if reuse_from is not None and Path(reuse_from).exists():
@@ -295,9 +351,14 @@ def run_mode_evaluation(
     tracker = BudgetTracker(usage_path=usage_path, soft_stop_usd=budget_stop_usd)
     ev: Optional[LLMPolicyBaselineEvaluator] = llm_evaluator
     if mode in ("prompt-full", "prompt-retrieval") and ev is None:
+        env_map: Optional[Dict[str, str]] = None
+        if model_override:
+            env_map = dict(os.environ)
+            env_map[ENV_LLM_MODEL] = model_override.strip()
         client = OpenAICompatibleClient.from_env(
+            environ=env_map,
             budget_tracker=tracker,
-            timeout_seconds=60.0,
+            timeout_seconds=90.0,
             max_retries=2,
         )
         ev = LLMPolicyBaselineEvaluator(client, catalog=engine.catalog, employees=engine.employees)
@@ -384,7 +445,7 @@ def run_mode_evaluation(
     if not records:
         raise RuntimeError(f"Mode {mode!r} stopped before evaluating any case: {budget_stop_reason}")
 
-    metrics = compute_mode_metrics(mode=mode, records=records)
+    metrics = compute_mode_metrics(mode=mode, records=records, split=normalized_split)
     budget_status = tracker.get_status()
     model_name = "deterministic-rules-v0.1" if mode == "deterministic" else (ev.client.config.model if ev else "unknown")
 
@@ -393,7 +454,8 @@ def run_mode_evaluation(
         "version": version,
         "mode": mode,
         "generated_at": datetime.now(timezone.utc).astimezone().isoformat(),
-        "split": "policy-dev",
+        "split": normalized_split,
+        "split_total_cases": total_split_cases,
         "policy_version": engine.catalog.policy_version,
         "policy_hash": engine.catalog.policy_hash,
         "prompt_version": None if mode == "deterministic" else BASELINE_PROMPT_VERSION,
@@ -401,7 +463,8 @@ def run_mode_evaluation(
         "top_k": top_k if mode == "prompt-retrieval" else None,
         "seal_preflight": seal_check,
         "test_split_untouched": True,
-        "policy_heldout_untouched": True,
+        "policy_heldout_untouched": normalized_split != "policy-heldout",
+        "one_time_final_eval": normalized_split == "policy-heldout",
         "stopped_for_budget": stopped_for_budget,
         "budget_stop_reason": budget_stop_reason,
         "cumulative_budget_usd": budget_status.total_cost_usd,
@@ -434,11 +497,18 @@ def _render_single_mode_md(report: Mapping[str, Any]) -> str:
     viol = m["violation_reject"]
     cit = m["clause_citation"]
     obs = m["observability"]
+    split_name = str(report.get("split") or "policy-dev")
+    heading_title = "Policy-Heldout Final Evaluation" if split_name == "policy-heldout" else "Policy-Dev Evaluation"
+    split_note = (
+        f"`policy-heldout` (`{m['n_cases']}` locked synthetic cases; one-time user-approved final eval, zero post-eval tuning)"
+        if split_name == "policy-heldout"
+        else f"`policy-dev` (`{m['n_cases']}` cases; official `test` & 35 `policy-heldout` sealed and verified)"
+    )
     lines = [
-        f"# Policy-Dev Evaluation (`{report['version']}` · `{report['mode']}`)",
+        f"# {heading_title} (`{report['version']}` · `{report['mode']}`)",
         "",
         f"- **Model:** `{report['model']}`",
-        f"- **Split:** `policy-dev` (`{m['n_cases']}` cases; official `test` & 35 `policy-heldout` sealed and verified)",
+        f"- **Split:** {split_note}",
         f"- **Decision Accuracy:** `{_pct(m['decision_accuracy'])}` (`{m['decision_correct']}/{m['n_cases']}`)",
         f"- **Violation F1:** `{_pct(viol['f1'])}` (P={_pct(viol['precision'])}, R={_pct(viol['recall'])})",
         f"- **Clause Citation Micro F1:** `{_pct(cit['micro']['f1'])}` (Exact set match `{_pct(cit['exact_clause_set_match_rate'])}`)",
@@ -808,6 +878,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         choices=["deterministic", "prompt-full", "prompt-retrieval", "compare", "injection"],
     )
     parser.add_argument("--version", required=True, help="Output version tag under eval/results/<version>.{json,md}")
+    parser.add_argument("--split", choices=["policy-dev", "policy-heldout"], default="policy-dev")
+    parser.add_argument(
+        "--allow-unsealed-final-eval",
+        action="store_true",
+        help="Explicit read-only authorization flag required when --split policy-heldout is specified.",
+    )
+    parser.add_argument("--model", type=str, default=None, help="Optional LLM_MODEL override (does not modify .env)")
+    parser.add_argument("--limit", type=int, default=None, help="Optional deterministic prefix limit for budget-capped runs")
+    parser.add_argument("--dataset-path", type=str, default=None, help="Optional explicit dataset JSON path")
     parser.add_argument("--budget-stop-usd", type=float, default=WEEK4_SOFT_STOP_USD)
     parser.add_argument("--top-k", type=int, default=8)
     parser.add_argument("--results-dir", type=str, default=str(DEFAULT_RESULTS_DIR))
@@ -822,6 +901,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         out = run_mode_evaluation(
             mode=args.mode,
             version=args.version,
+            split=args.split,
+            allow_unsealed_final_eval=args.allow_unsealed_final_eval,
+            model_override=args.model,
+            limit=args.limit,
+            dataset_path=Path(args.dataset_path) if args.dataset_path else None,
             results_dir=Path(args.results_dir),
             budget_stop_usd=args.budget_stop_usd,
             top_k=args.top_k,

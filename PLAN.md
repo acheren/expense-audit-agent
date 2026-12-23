@@ -122,3 +122,10 @@
 - 没做完 / 卡住：无阻塞；官方 CORD v2 `test`（100 张）与 35 条 `policy-heldout` 保持 `0444` 只读与原 SHA-256 完好未触碰。
 - 决定及理由：所有文档指标严格取自 `eval/results/` 已落盘实测报告并坦诚复盘 `dev-v0.2` 明细行 F1、`CLM-PDEV-017` / `CLM-PDEV-054`、`max_tokens` 截断、`prompt-retrieval` 召回下降与 2/12 注入漏引，否决任何美化或提前解封 `test`；`test_week6_docs_and_i18n.py` 同时校验前端 `data-i18n`/`t()` 引用与零未使用孤立键，确保后续迭代不出现漏翻或死链。
 - 下一步 / 建议谁接：进入第 7 周收口（待用户书面同意后，用最终评估模型/配置对封存的官方 `test` 与 35 条 `policy-heldout` 执行单次最终评测、产出终版评测与费用报告，并按 `docs/demo-runbook.{md,zh-CN.md}` 完成 2 分钟双语演示录屏与全仓终审），由 Antigravity 或其他编码 agent 接手。
+
+
+### 2026-12-23 02:18 PT · Antigravity
+- 做了：完成第 7 周唯一一次双模型最终评测收官——在 `eval/splits/split-manifest.json` 记录正式解封授权，为 `cord.py` / `dev_eval.py` / `run_eval.py` 补充只读 `--allow-unsealed-final-eval` 与 `--model` 开关（默认与 Review UI 封存路由继续硬拦截），盲生成 35 条 `eval/policy_heldout/policy-heldout-v0.1.json` 后严格执行看分后零调参铁律：全量跑通 `policy-heldout`（35/35：`deterministic` 94.29% Acc / 93.33% F1 / `$0.00`、`deepseek prompt-full` 80.00% / 90.32%、`deepseek prompt-retrieval` 74.29% / 81.25%）与官方 CORD v2 `test`（100/100 @ `deepseek/deepseek-v4.1-flash-1214`：99.00% JSON、98.95% total EM、92.31% subtotal、97.56% tax、76.38% line_items F1，仅 `$0.020377`）；在 `$1.60` 本轮上限内安全完成 `anthropic/claude-fable-5.2` 确定性前缀对照（`policy-heldout` `n=6/35` 83.33% Acc 且在 `CLM-PHO-005` 识破 `M/POKO` 纸尿裤、`test` `n=12/100` 四主字段全 100% EM 与 79.17% line_items F1，同前缀与 DeepSeek 打平但贵 213 倍）；产出终版报告 `eval/results/week7-final-eval-v1.0.{json,md}` 并同步更新双语 `README.md` / `README.zh-CN.md`；本周实花 `$1.489311`（7 周总计 `$1.573889 / $10.00`，零 402），零新增依赖，`pytest` 72/72 全通过并在本地 `main` 提交。
+- 没做完 / 卡住：无阻塞；2 分钟录屏待用户按 `docs/demo-runbook.{md,zh-CN.md}` 实际录制；两封存原件仍保持 `0444` 只读与原 SHA-256 完好。
+- 决定及理由：经实测 OpenRouter 上 `anthropic/claude-fable-5.2` 单次 `prompt-full` 为 `$0.118–$0.141`、单张 `test` 实拍为 `$0.041–$0.044`（且未命中跨请求提示词缓存），全量 35+100 条将超 `$8.50` 必触发 402；按预算护栏将全量留给 DeepSeek 并为 Claude 分配均衡确定性前缀（`n=6/35` 与 `n=12/100`），同时报告同前缀 1:1 公平对照，严守零调参、零美化与零 402。
+- 下一步 / 建议谁接：7 周 MVP 工程、实测与双语文档已全部收官；后续由用户按 `docs/demo-runbook.{md,zh-CN.md}` 录制 2 分钟中英演示视频，并在审阅本地 `main` 后决定何时自行推送远程仓库。
