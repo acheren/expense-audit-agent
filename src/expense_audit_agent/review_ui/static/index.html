@@ -42,6 +42,11 @@
           <span class="metric-label" data-i18n="status.llm_config_label">__STATUS_LLM_CONFIG_LABEL__</span>
           <span class="metric-value" id="llm-config-status" data-i18n="status.llm_config_incomplete">__STATUS_LLM_CONFIG_INCOMPLETE__</span>
         </div>
+        <div class="metric">
+          <span class="metric-label" data-i18n="status.erp_label">__STATUS_ERP_LABEL__</span>
+          <span class="metric-value pill pill-warn" id="erp-status-pill" data-i18n="status.erp_loading">__STATUS_ERP_LOADING__</span>
+          <span class="metric-note mono" id="erp-base-url">—</span>
+        </div>
         <div class="metric metric-wide">
           <span class="metric-label" data-i18n="status.budget_label">__STATUS_BUDGET_LABEL__</span>
           <div class="budget-row">
@@ -201,14 +206,46 @@
         </div>
 
         <h4 class="sub-heading" data-i18n="policy_ui.action_heading">Human Confirmation</h4>
+        <div class="toolbar-row erp-target-row">
+          <label for="erp-mode-select" class="toolbar-label" data-i18n="policy_ui.erp_mode_label">ERP Write Target</label>
+          <select id="erp-mode-select" class="sample-select">
+            <option value="auto" data-i18n="policy_ui.erp_mode_auto">Auto (Live ERPNext if configured)</option>
+            <option value="erpnext" data-i18n="policy_ui.erp_mode_erpnext">Live ERPNext (127.0.0.1:8080)</option>
+            <option value="stub" data-i18n="policy_ui.erp_mode_stub">Stub (Offline Demo Mode)</option>
+          </select>
+        </div>
         <div class="reason-block">
           <label for="review-reason" class="toolbar-label" data-i18n="policy_ui.reason_label">Reviewer Reason</label>
           <textarea id="review-reason" rows="2"></textarea>
         </div>
         <div class="action-buttons">
-          <button type="button" id="btn-approve" class="btn-approve" data-i18n="policy_ui.btn_approve">Approve</button>
-          <button type="button" id="btn-reject" class="btn-reject" data-i18n="policy_ui.btn_reject">Reject</button>
-          <button type="button" id="btn-edit" class="btn-edit" data-i18n="policy_ui.btn_edit">Edit & Re-run Rules</button>
+          <button type="button" id="btn-approve" class="btn-approve" data-i18n="policy_ui.btn_approve">Approve &amp; Create ERP Draft</button>
+          <button type="button" id="btn-reject" class="btn-reject" data-i18n="policy_ui.btn_reject">Reject Claim</button>
+          <button type="button" id="btn-edit" class="btn-edit" data-i18n="policy_ui.btn_edit">Edit &amp; Re-run Rules</button>
+        </div>
+
+        <div id="erp-offline-box" class="warn-banner erp-offline-box" hidden>
+          <span id="erp-offline-msg" data-i18n="policy_ui.erp_offline_notice">Local ERPNext appears offline.</span>
+          <button type="button" id="btn-switch-stub" class="btn-edit btn-sm" data-i18n="policy_ui.btn_switch_stub">Switch to Stub Offline Mode</button>
+        </div>
+
+        <div id="erp-created-card" class="erp-result-card" hidden>
+          <div class="panel-header">
+            <h4 class="sub-heading" style="margin:0" data-i18n="policy_ui.erp_result_heading">Created ERP Draft Record</h4>
+            <div class="erp-badge-group">
+              <span id="erp-docstatus-badge" class="pill pill-ok mono" data-i18n="policy_ui.erp_docstatus_badge">docstatus=0 (Draft)</span>
+              <span id="erp-dedup-badge" class="pill pill-ok"></span>
+              <span id="erp-mode-badge" class="badge badge-accent"></span>
+            </div>
+          </div>
+          <div class="erp-result-meta">
+            <div>
+              <span class="metric-label" data-i18n="policy_ui.erp_doc_label">ERP Document ID</span>:
+              <strong id="erp-doc-name" class="mono"></strong>
+            </div>
+            <div id="erp-doc-summary" class="metric-note mono"></div>
+            <a id="erp-doc-link" class="erp-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="policy_ui.erp_open_link" hidden>Open Draft in ERPNext</a>
+          </div>
         </div>
 
         <h4 class="sub-heading" data-i18n="policy_ui.draft_heading">Pending ERP Draft Preview</h4>

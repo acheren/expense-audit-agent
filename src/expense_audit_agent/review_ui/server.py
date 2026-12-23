@@ -39,6 +39,14 @@ from expense_audit_agent.data.cord import (
     DEFAULT_MANIFEST_PATH,
     SealedSplitAccessError,
 )
+from expense_audit_agent.erp import (
+    DEFAULT_ERPNEXT_ENV_PATH,
+    ERPClientError,
+    ERPDraftGuardrailError,
+    ERPNextClient,
+    StubERPClient,
+    load_erp_config,
+)
 from expense_audit_agent.eval.dev_eval import DEFAULT_RESULTS_DIR
 from expense_audit_agent.eval.policy_dev_builder import DEFAULT_POLICY_DEV_PATH
 from expense_audit_agent.extract.extractor import ReceiptExtractionError, ReceiptExtractor
@@ -50,6 +58,7 @@ from expense_audit_agent.obs.budget import (
     WEEK2_SOFT_STOP_USD,
     BudgetExceededError,
     BudgetTracker,
+    redact_secrets,
 )
 from expense_audit_agent.policy.engine import ClaimContext, PolicyEngine
 from expense_audit_agent.review_ui.i18n import (
@@ -109,6 +118,8 @@ def render_index_html(locale: str, i18n_dir: Path | None = None) -> str:
         "__STATUS_LLM_MODE_STUB__": flat["status.llm_mode_stub"],
         "__STATUS_LLM_CONFIG_LABEL__": flat["status.llm_config_label"],
         "__STATUS_LLM_CONFIG_INCOMPLETE__": flat["status.llm_config_incomplete"],
+        "__STATUS_ERP_LABEL__": flat["status.erp_label"],
+        "__STATUS_ERP_LOADING__": flat["status.erp_loading"],
         "__STATUS_BUDGET_LABEL__": flat["status.budget_label"],
         "__STATUS_BUDGET_STATUS_OK__": flat["status.budget_status_ok"],
         "__STATUS_BUDGET_CAP_NOTE__": flat["status.budget_cap_note"],
@@ -157,6 +168,9 @@ class ReviewUIAppServer(ThreadingHTTPServer):
         cord_loader: Optional[Any] = None,
         extractor_override: Optional[Any] = None,
         policy_engine: Optional[PolicyEngine] = None,
+        erp_client: Optional[ERPNextClient] = None,
+        stub_erp_client: Optional[StubERPClient] = None,
+        erp_env_path: Optional[Path] = None,
     ) -> None:
         self.i18n_dir = default_i18n_dir() if i18n_dir is None else Path(i18n_dir)
         self.budget_tracker = BudgetTracker(
@@ -175,10 +189,37 @@ class ReviewUIAppServer(ThreadingHTTPServer):
             else CordDatasetLoader(data_dir=data_dir, manifest_path=manifest_path)
         )
         self.extractor_override = extractor_override
+        self._explicit_erp_client = erp_client is not None
+        if erp_client is not None:
+            self.erp_client = erp_client
+        elif erp_env_path is not None:
+            self.erp_client = ERPNextClient(
+                load_erp_config(env_file=Path(erp_env_path), environ=environ),
+                catalog=self.policy_engine.catalog,
+                timeout_seconds=10.0,
+            )
+        elif environ is None:
+            self.erp_client = ERPNextClient(
+                load_erp_config(env_file=DEFAULT_ERPNEXT_ENV_PATH),
+                catalog=self.policy_engine.catalog,
+                timeout_seconds=10.0,
+            )
+        else:
+            self.erp_client = ERPNextClient(
+                load_erp_config(env_file=None, environ=environ),
+                catalog=self.policy_engine.catalog,
+                timeout_seconds=10.0,
+            )
+        self.stub_erp_client = (
+            stub_erp_client
+            if stub_erp_client is not None
+            else StubERPClient(catalog=self.policy_engine.catalog)
+        )
         self.live_extractions: Dict[int, Dict[str, Any]] = {}
         # In-memory working overrides for edited policy-dev cases (original JSON on disk stays immutable).
         self.policy_dev_overrides: Dict[str, Dict[str, Any]] = {}
         self.human_decisions: Dict[str, Dict[str, Any]] = {}
+        self.erp_draft_results: Dict[str, Dict[str, Any]] = {}
         super().__init__(server_address, ReviewUIRequestHandler)
 
     def _load_policy_dev_cases_raw(self) -> Dict[str, Dict[str, Any]]:
@@ -244,6 +285,7 @@ class ReviewUIAppServer(ThreadingHTTPServer):
             "claim_context": working["claim_context"],
             "audit_result": audit.to_dict(),
             "human_review": self.human_decisions.get(case_id),
+            "erp_draft_result": self.erp_draft_results.get(case_id),
             "audit_timeline": audit_events,
         }
 
@@ -253,11 +295,18 @@ class ReviewUIAppServer(ThreadingHTTPServer):
         actor_id = str(body.get("actor_id") or "").strip()
         reason = str(body.get("reason") or "").strip()
         request_id = str(body.get("request_id") or "").strip() or None
+        erp_mode = str(body.get("erp_mode") or "auto").strip().lower()
 
         if action not in ("approve", "reject", "edit"):
             return HTTPStatus.BAD_REQUEST, {
                 "error": "invalid_action",
                 "message": "action must be one of: approve, reject, edit.",
+            }
+
+        if erp_mode not in ("auto", "erpnext", "stub"):
+            return HTTPStatus.BAD_REQUEST, {
+                "error": "invalid_erp_mode",
+                "message": "erp_mode must be one of: auto, erpnext, stub.",
             }
 
         actor = self.policy_engine.employees.get_employee(actor_id)
@@ -343,6 +392,103 @@ class ReviewUIAppServer(ThreadingHTTPServer):
             "reject": "human_review_rejected",
             "edit": "human_review_edited",
         }
+
+        erp_draft_dict: Optional[Dict[str, Any]] = None
+        if action == "approve":
+            use_live = erp_mode == "erpnext" or (
+                erp_mode == "auto" and (self._explicit_erp_client or self.erp_client.config.is_configured)
+            )
+            if use_live and not self.erp_client.config.is_configured:
+                err_msg = "Local ERPNext is not configured (.local/erpnext.env missing). Switch to Stub mode for offline demo."
+                self.audit_log.append(
+                    claim_id=claim.claim_id,
+                    event_type="erp_draft_failed",
+                    actor_id=actor.employee_id,
+                    actor_role=actor.app_role,
+                    policy_version=audit_res.policy_version,
+                    policy_hash=audit_res.policy_hash,
+                    extraction_summary=extraction_summary,
+                    decision=audit_res.decision,
+                    recommendation=audit_res.recommendation,
+                    risk_level=audit_res.risk_level,
+                    triggered_clauses=[f.to_dict() for f in audit_res.findings],
+                    human_action="approve",
+                    reason=err_msg,
+                    erp_mode="erpnext",
+                    request_id=request_id,
+                )
+                return HTTPStatus.SERVICE_UNAVAILABLE, {
+                    "error": "erp_offline",
+                    "erp_offline": True,
+                    "suggest_stub": True,
+                    "message": err_msg,
+                }
+
+            target_client = self.erp_client if use_live else self.stub_erp_client
+            target_mode = "erpnext" if use_live else "stub"
+            try:
+                draft_res = target_client.create_draft_expense_claim(
+                    claim,
+                    audit_res,
+                    receipt=working["receipt"],
+                    reviewer_note=reason,
+                    human_action="approve",
+                    docstatus=0,
+                    approval_status="Draft",
+                )
+            except ERPDraftGuardrailError as exc:
+                safe_msg = redact_secrets(str(exc))
+                self.audit_log.append(
+                    claim_id=claim.claim_id,
+                    event_type="guardrail_triggered",
+                    actor_id=actor.employee_id,
+                    actor_role=actor.app_role,
+                    policy_version=audit_res.policy_version,
+                    policy_hash=audit_res.policy_hash,
+                    extraction_summary=extraction_summary,
+                    decision=audit_res.decision,
+                    recommendation=audit_res.recommendation,
+                    risk_level=audit_res.risk_level,
+                    triggered_clauses=[f.to_dict() for f in audit_res.findings],
+                    human_action="approve",
+                    reason=safe_msg,
+                    erp_mode=target_mode,
+                    request_id=request_id,
+                )
+                return HTTPStatus.CONFLICT, {
+                    "error": "erp_guardrail_blocked",
+                    "message": safe_msg,
+                    "triggered_clause_ids": audit_res.triggered_clause_ids,
+                }
+            except ERPClientError as exc:
+                safe_msg = redact_secrets(str(exc))
+                self.audit_log.append(
+                    claim_id=claim.claim_id,
+                    event_type="erp_draft_failed",
+                    actor_id=actor.employee_id,
+                    actor_role=actor.app_role,
+                    policy_version=audit_res.policy_version,
+                    policy_hash=audit_res.policy_hash,
+                    extraction_summary=extraction_summary,
+                    decision=audit_res.decision,
+                    recommendation=audit_res.recommendation,
+                    risk_level=audit_res.risk_level,
+                    triggered_clauses=[f.to_dict() for f in audit_res.findings],
+                    human_action="approve",
+                    reason=safe_msg,
+                    erp_mode=target_mode,
+                    request_id=request_id,
+                )
+                return HTTPStatus.SERVICE_UNAVAILABLE, {
+                    "error": "erp_offline",
+                    "erp_offline": True,
+                    "suggest_stub": True,
+                    "message": safe_msg,
+                }
+
+            erp_draft_dict = draft_res.to_dict()
+            self.erp_draft_results[case_id] = erp_draft_dict
+
         event = self.audit_log.append(
             claim_id=claim.claim_id,
             event_type=event_type_map[action],
@@ -359,6 +505,9 @@ class ReviewUIAppServer(ThreadingHTTPServer):
             reason=reason or None,
             edited_fields=edited_fields,
             erp_draft_docstatus=0 if action == "approve" else None,
+            erp_doc_name=erp_draft_dict["erp_doc_name"] if erp_draft_dict else None,
+            erp_deduplicated=erp_draft_dict["deduplicated"] if erp_draft_dict else None,
+            erp_mode=erp_draft_dict["mode"] if erp_draft_dict else None,
             request_id=request_id,
         )
         self.human_decisions[case_id] = {
@@ -371,6 +520,9 @@ class ReviewUIAppServer(ThreadingHTTPServer):
             "request_id": event.request_id,
             "timestamp": event.timestamp,
             "erp_draft_ready": action == "approve",
+            "erp_doc_name": erp_draft_dict["erp_doc_name"] if erp_draft_dict else None,
+            "erp_mode": erp_draft_dict["mode"] if erp_draft_dict else None,
+            "deduplicated": erp_draft_dict["deduplicated"] if erp_draft_dict else None,
         }
         detail = self.get_policy_dev_case_detail(case_id)
         detail["last_audit_event"] = event.to_dict()
@@ -487,12 +639,40 @@ class ReviewUIAppServer(ThreadingHTTPServer):
         llm_config = LLMConfig.from_env(environ=self.environ)
         budget_status = self.budget_tracker.get_status()
         policy_cases_count = len(self._load_policy_dev_cases_raw())
+
+        if self._explicit_erp_client or self.erp_client.config.is_configured:
+            raw_erp = self.erp_client.health_check()
+            erp_status = {
+                "mode": "erpnext" if raw_erp["online"] else "offline",
+                "active_backend": "erpnext" if raw_erp["online"] else "stub",
+                "online": bool(raw_erp["online"]),
+                "configured": bool(raw_erp["configured"]),
+                "base_url": raw_erp["base_url"],
+                "company": raw_erp["company"],
+                "employee": raw_erp["employee"],
+                "stub_fallback_available": True,
+                "error": raw_erp["error"],
+            }
+        else:
+            stub_h = self.stub_erp_client.health_check()
+            erp_status = {
+                "mode": "stub",
+                "active_backend": "stub",
+                "online": False,
+                "configured": False,
+                "base_url": self.erp_client.config.base_url,
+                "company": stub_h["company"],
+                "employee": stub_h["employee"],
+                "stub_fallback_available": True,
+                "error": None,
+            }
+
         return {
             "status": "ok",
             "app": "expense-audit-agent",
             "version": __version__,
-            "stage": "week3-policy-and-confirmation",
-            "fictional_company": "Lumen Grove Pte. Ltd.",
+            "stage": "week5-erpnext-draft-integration",
+            "fictional_company": "Lumen Grove Pte. Ltd. / LumenGrid Technologies",
             "policy_version": POLICY_VERSION,
             "policy_hash": self.policy_engine.catalog.policy_hash,
             "supported_locales": list(SUPPORTED_LOCALES),
@@ -502,6 +682,7 @@ class ReviewUIAppServer(ThreadingHTTPServer):
             "test_split_sealed": True,
             "policy_heldout_sealed": True,
             "llm": llm_config.safe_summary(),
+            "erp": erp_status,
             "budget": budget_status.to_dict(),
         }
 
@@ -743,6 +924,9 @@ def create_server(
     cord_loader: Optional[Any] = None,
     extractor_override: Optional[Any] = None,
     policy_engine: Optional[PolicyEngine] = None,
+    erp_client: Optional[ERPNextClient] = None,
+    stub_erp_client: Optional[StubERPClient] = None,
+    erp_env_path: Optional[Path] = None,
 ) -> ReviewUIAppServer:
     return ReviewUIAppServer(
         (host, port),
@@ -758,6 +942,9 @@ def create_server(
         cord_loader=cord_loader,
         extractor_override=extractor_override,
         policy_engine=policy_engine,
+        erp_client=erp_client,
+        stub_erp_client=stub_erp_client,
+        erp_env_path=erp_env_path,
     )
 
 
@@ -766,7 +953,7 @@ def main() -> None:
     port = int(os.environ.get("APP_PORT", "8000"))
     default_locale = os.environ.get("APP_DEFAULT_LOCALE", DEFAULT_LOCALE)
     server = create_server(host=host, port=port, default_locale=default_locale)
-    print(f"expense-audit-agent Week 3 review UI listening on http://{host}:{port}")
+    print(f"expense-audit-agent Week 5 review UI listening on http://{host}:{port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

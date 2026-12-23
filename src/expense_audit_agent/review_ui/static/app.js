@@ -119,6 +119,27 @@
         : t("status.llm_config_incomplete", "Not configured");
     }
 
+    const erpPill = document.getElementById("erp-status-pill");
+    const erpUrlEl = document.getElementById("erp-base-url");
+    if (erpPill && data && data.erp) {
+      erpPill.className = "metric-value pill";
+      if (data.erp.mode === "erpnext" && data.erp.online) {
+        erpPill.classList.add("pill-ok");
+        erpPill.textContent = t("status.erp_online", "ERPNext Online (Draft-only)");
+      } else if (data.erp.mode === "offline") {
+        erpPill.classList.add("pill-danger");
+        erpPill.textContent = t("status.erp_offline", "ERPNext Offline (Stub fallback available)");
+      } else {
+        erpPill.classList.add("pill-warn");
+        erpPill.textContent = t("status.erp_stub", "Stub Mode (Offline Demo)");
+      }
+      if (erpUrlEl) {
+        erpUrlEl.textContent =
+          (data.erp.base_url || "stub://local-offline") +
+          (data.erp.company ? " · " + data.erp.company : "");
+      }
+    }
+
     const budgetNums = document.getElementById("budget-numbers");
     const budgetPill = document.getElementById("budget-pill");
     if (budgetNums && data && data.budget) {
@@ -188,7 +209,63 @@
     });
   }
 
-  function renderPolicyAudit(auditResult, auditTimeline) {
+  function renderErpDraftResult(erpResult) {
+    const card = document.getElementById("erp-created-card");
+    if (!card) return;
+    if (!erpResult) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+
+    const docNameEl = document.getElementById("erp-doc-name");
+    if (docNameEl) docNameEl.textContent = erpResult.erp_doc_name || "—";
+
+    const docstatusBadge = document.getElementById("erp-docstatus-badge");
+    if (docstatusBadge) {
+      docstatusBadge.textContent = t("policy_ui.erp_docstatus_badge", "docstatus=0 (Draft)");
+    }
+
+    const dedupBadge = document.getElementById("erp-dedup-badge");
+    if (dedupBadge) {
+      dedupBadge.className = "pill " + (erpResult.deduplicated ? "pill-warn" : "pill-ok");
+      dedupBadge.textContent = erpResult.deduplicated
+        ? t("policy_ui.erp_badge_dedup", "Idempotent Deduplicated")
+        : t("policy_ui.erp_badge_created", "Created New Draft");
+    }
+
+    const modeBadge = document.getElementById("erp-mode-badge");
+    if (modeBadge) {
+      modeBadge.textContent =
+        erpResult.mode === "erpnext"
+          ? t("policy_ui.erp_badge_live", "Live ERPNext")
+          : t("policy_ui.erp_badge_stub", "Stub Offline");
+    }
+
+    const summaryEl = document.getElementById("erp-doc-summary");
+    if (summaryEl) {
+      summaryEl.textContent =
+        (erpResult.company || "") +
+        " · " +
+        (erpResult.employee || "") +
+        " · " +
+        (erpResult.currency || "USD") +
+        " " +
+        Number(erpResult.total_claimed_amount || 0).toFixed(2);
+    }
+
+    const linkEl = document.getElementById("erp-doc-link");
+    if (linkEl) {
+      if (erpResult.mode === "erpnext" && erpResult.erp_url && erpResult.erp_url.startsWith("http")) {
+        linkEl.href = erpResult.erp_url;
+        linkEl.hidden = false;
+      } else {
+        linkEl.hidden = true;
+      }
+    }
+  }
+
+  function renderPolicyAudit(auditResult, auditTimeline, erpDraftResult) {
     const emptyEl = document.getElementById("policy-empty");
     const detailsEl = document.getElementById("policy-details");
     const decisionEmpty = document.getElementById("decision-empty");
@@ -199,6 +276,7 @@
       if (detailsEl) detailsEl.hidden = true;
       if (decisionEmpty) decisionEmpty.hidden = false;
       if (decisionWork) decisionWork.hidden = true;
+      renderErpDraftResult(null);
       return;
     }
 
@@ -296,6 +374,8 @@
       });
     }
 
+    renderErpDraftResult(erpDraftResult || null);
+
     const draftBox = document.getElementById("draft-preview-json");
     if (draftBox) {
       draftBox.textContent = JSON.stringify(auditResult.erp_draft_preview, null, 2);
@@ -323,7 +403,18 @@
             return c.clause_id;
           })
           .join(", ");
-        const detailTxt = (ev.reason ? ev.reason : "—") + (clauses ? " [" + clauses + "]" : "");
+        let detailTxt = (ev.reason ? ev.reason : "—") + (clauses ? " [" + clauses + "]" : "");
+        if (ev.erp_doc_name) {
+          detailTxt +=
+            " · ERP=" +
+            ev.erp_doc_name +
+            " (docstatus=" +
+            ev.erp_draft_docstatus +
+            ", mode=" +
+            (ev.erp_mode || "erpnext") +
+            (ev.erp_deduplicated ? ", dedup" : ", new") +
+            ")";
+        }
         appendCell(tr, detailTxt, false);
         auditTbody.appendChild(tr);
       });
@@ -405,14 +496,14 @@
     });
 
     populateEditForm(r, c);
-    renderPolicyAudit(a, detail.audit_timeline || []);
+    renderPolicyAudit(a, detail.audit_timeline || [], detail.erp_draft_result || null);
     updateActorPermissions();
   }
 
   function renderDevSampleDetail(detail) {
     lastDetail = detail;
     renderReceiptImage(detail.image_url, detail.sample_id);
-    renderPolicyAudit(null, []);
+    renderPolicyAudit(null, [], null);
 
     const extractEmpty = document.getElementById("extract-empty");
     const extractDetails = document.getElementById("extract-details");
@@ -549,8 +640,11 @@
     if (currentMode !== "policy-dev" || !currentItemId) return;
     setError("");
     setSuccess("");
+    const offlineBox = document.getElementById("erp-offline-box");
+    if (offlineBox) offlineBox.hidden = true;
 
     const actorSelect = document.getElementById("actor-select");
+    const erpModeSelect = document.getElementById("erp-mode-select");
     const reasonEl = document.getElementById("review-reason");
     const reason = reasonEl ? reasonEl.value.trim() : "";
 
@@ -563,6 +657,7 @@
       action: action,
       actor_id: actorSelect ? actorSelect.value : "LG-EMP-001",
       reason: reason,
+      erp_mode: erpModeSelect ? erpModeSelect.value : "auto",
     };
 
     if (action === "edit") {
@@ -588,19 +683,33 @@
     );
     const data = await resp.json();
     if (!resp.ok) {
-      setError(t("review.extract_error_prefix", "Error: ") + (data.message || data.error));
+      if (data.erp_offline && offlineBox) {
+        offlineBox.hidden = false;
+      }
+      if (data.error === "erp_guardrail_blocked") {
+        setError(t("policy_ui.erp_guardrail_notice", "Blocked by safety guardrail.") + " (" + (data.message || "") + ")");
+      } else {
+        setError(t("review.extract_error_prefix", "Error: ") + (data.message || data.error));
+      }
+      await loadHealth();
       return;
     }
     renderPolicyDevDetail(data);
     if (reasonEl) reasonEl.value = "";
     const ev = data.last_audit_event || {};
+    const erpRes = data.erp_draft_result || null;
+    const erpSuffix = erpRes
+      ? " · ERP Draft " + erpRes.erp_doc_name + (erpRes.deduplicated ? " (dedup)" : "")
+      : "";
     setSuccess(
       t("policy_ui.action_saved_prefix", "Saved: ") +
         action.toUpperCase() +
         " (" +
         (ev.request_id || ev.event_id || "ok") +
-        ")"
+        ")" +
+        erpSuffix
     );
+    await loadHealth();
   }
 
   async function triggerLiveExtraction() {
@@ -694,6 +803,17 @@
     if (btnReject) btnReject.addEventListener("click", function () { submitHumanAction("reject"); });
     const btnEdit = document.getElementById("btn-edit");
     if (btnEdit) btnEdit.addEventListener("click", function () { submitHumanAction("edit"); });
+
+    const btnSwitchStub = document.getElementById("btn-switch-stub");
+    if (btnSwitchStub) {
+      btnSwitchStub.addEventListener("click", function () {
+        const erpModeSelect = document.getElementById("erp-mode-select");
+        if (erpModeSelect) erpModeSelect.value = "stub";
+        const offlineBox = document.getElementById("erp-offline-box");
+        if (offlineBox) offlineBox.hidden = true;
+        setError("");
+      });
+    }
 
     const params = new URLSearchParams(window.location.search);
     const urlLang = params.get("lang");

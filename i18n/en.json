@@ -5,8 +5,8 @@
   },
   "app": {
     "title": "expense-audit-agent",
-    "subtitle": "Expense-Claim Review Workspace (Week 3 · Policy Check, Human Confirmation & Audit Log)",
-    "fictional_badge": "Fictional Demo · Lumen Grove Pte. Ltd.",
+    "subtitle": "Expense-Claim Review Workspace (Week 5 · Policy Check, Human Confirmation & Live ERPNext Draft Integration)",
+    "fictional_badge": "Fictional Demo · Lumen Grove / LumenGrid",
     "lang_switch_label": "Language",
     "switch_to_en": "EN",
     "switch_to_zh": "中文"
@@ -23,8 +23,13 @@
     "llm_config_label": "LLM Env Vars",
     "llm_config_ready": "Configured (env)",
     "llm_config_incomplete": "Not configured yet (set LLM_* in .env)",
+    "erp_label": "ERPNext HRMS Backend",
+    "erp_loading": "Checking ERP...",
+    "erp_online": "ERPNext Online (Draft-only)",
+    "erp_offline": "ERPNext Offline (Stub fallback available)",
+    "erp_stub": "Stub Mode (Offline Demo)",
     "budget_label": "MVP Budget Guard",
-    "budget_cap_note": "MVP cap USD 10.00 (Week 3 deterministic rules use $0.00 extra API spend).",
+    "budget_cap_note": "MVP cap USD 10.00 (Week 5 ERPNext integration uses $0.00 extra LLM API spend).",
     "budget_status_ok": "Within budget",
     "budget_status_stopped": "Budget cap reached — calls halted"
   },
@@ -109,11 +114,26 @@
     "edit_heading": "Editable Fields (used by Edit & Re-run)",
     "reason_label": "Reviewer Reason (required for Reject or Edit)",
     "reason_placeholder": "Enter clear audit justification (mandatory for Reject or Edit)...",
-    "btn_approve": "Approve & Prepare Draft",
+    "erp_mode_label": "ERP Write Target",
+    "erp_mode_auto": "Auto (Live ERPNext if configured)",
+    "erp_mode_erpnext": "Live ERPNext (127.0.0.1:8080)",
+    "erp_mode_stub": "Stub (Offline Demo Mode)",
+    "btn_approve": "Approve & Create ERP Draft",
     "btn_reject": "Reject Claim",
     "btn_edit": "Edit Fields & Re-run Rules",
+    "btn_switch_stub": "Switch to Stub Offline Mode",
     "reason_required_err": "A non-empty reason is required when rejecting a claim or editing fields.",
     "readonly_notice": "Read-only auditor role cannot confirm, reject, or edit claims (LG-EXP-10.1).",
+    "erp_offline_notice": "Local ERPNext appears offline or unreachable. Start the local ERPNext stack or switch explicitly to Stub Offline Demo mode.",
+    "erp_guardrail_notice": "Blocked by safety guardrail (Draft-only / prompt-injection LG-EXP-8.2). No ERP record was written.",
+    "erp_result_heading": "Created ERP Draft Record",
+    "erp_doc_label": "ERP Document ID",
+    "erp_open_link": "Open Draft in ERPNext",
+    "erp_docstatus_badge": "docstatus=0 (Draft)",
+    "erp_badge_created": "Created New Draft",
+    "erp_badge_dedup": "Idempotent Deduplicated",
+    "erp_badge_live": "Live ERPNext",
+    "erp_badge_stub": "Stub Offline",
     "action_saved_prefix": "Recorded to append-only audit log: ",
     "draft_heading": "Pending ERP Draft Preview (Read-Only · docstatus=0 · No Auto-Submit)",
     "audit_heading": "Append-Only Audit Timeline",
@@ -122,10 +142,10 @@
     "audit_actor": "Actor",
     "audit_event": "Action / Event",
     "audit_decision": "Decision",
-    "audit_reason": "Reason & Clauses"
+    "audit_reason": "Reason, Clauses & ERP Draft"
   },
   "footer": {
     "disclaimer": "Portfolio project only. Company, employees, synthetic claims, and policy-v0.1 are 100% fictional. No real company or personal data is used.",
-    "credits": "Upstream credits: CORD v2 receipts (NAVER CLOVA, CC BY 4.0); Frappe ERPNext & Frappe HRMS (GPL-3.0, HTTP API integration planned for Week 5, not vendored)."
+    "credits": "Upstream credits: CORD v2 receipts (NAVER CLOVA, CC BY 4.0); Frappe ERPNext & Frappe HRMS (GPL-3.0, integrated strictly via local HTTP REST API as Draft-only, not vendored)."
   }
 }

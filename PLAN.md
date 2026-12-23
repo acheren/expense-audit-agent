@@ -108,3 +108,10 @@
 - 没做完 / 卡住：无阻塞；官方 `test`（锁定至第 7 周）与 35 条 `policy-heldout` 全程封存完好、SHA-256 校验通过。
 - 决定及理由：首次实跑 `prompt-full` 时 `max_tokens=768` 因模型内部推理 token 计入上限导致 33 条 `finish_reason='length'` 截断，调整为 `max_tokens=2560` 后复用 32 条有效记录补跑并跑完 `prompt-retrieval`，否决了保留低 `max_tokens` 截断结果以保证三路对比的科学公平性；`prompt-retrieval` 仅用零依赖确定性类别+关键词打分召回 Top-8，否决引入外部向量库/Embedding 依赖，实测节省 `59.6%` 总 Token 与 `23%` p50 延迟但违规召回由 `93.33%` 降至 `83.33%`，如实记入报告。
 - 下一步 / 建议谁接：进入第 5 周（先克隆 `frappe_docker` 等至 `~/Documents/Clones/`，完成将运行的 Docker 配置、对外请求、镜像和自写适配器审查清单并提交用户书面批准后再启动 ERPNext + Frappe HRMS，实现 Draft-only 报销单写入），由 Antigravity 或其他编码 agent 接手。
+
+
+### 2026-12-23 01:09 PT · Antigravity
+- 做了：完成第 5 周真实 ERPNext + Frappe HRMS Draft-only 对接——新增幂等初始化 CLI `src/expense_audit_agent/erp/bootstrap.py`（初始化合成公司 `LumenGrid Technologies`、员工 `Alex Chen`/`HR-EMP-00001`、7 类 `Expense Claim Type` 并将专用机器人凭证以 `0600` 仅写入被忽略的 `.local/erpnext.env`）；新增严格仅草稿适配器 `src/expense_audit_agent/erp/erpnext_client.py`（`ERPNextClient` 与离线 `StubERPClient`，强制 `docstatus=0`、拦截 `LG-EXP-8.2`、基于 `[expense-audit-agent:claim_id=...]` 幂等防重）；在 `obs/budget.py` 补强 Frappe `token <key>:<secret>` 脱敏并在 `obs/audit_log.py` 记录 `erp_doc_name`/`docstatus`/`deduplicated`/`reviewer_action`；接通双语复核 UI（`src/expense_audit_agent/review_ui/server.py` 与 `i18n/{en,zh-CN}.json`）；实测本地 `127.0.0.1:8080` 真实创建 2 张 Draft 报销单（`HR-EXP-2026-00001`、`HR-EXP-2026-00002`）、重推防重与 REST 回查（`docstatus=0`），产出脱敏报告 `eval/results/week5-erpnext-v0.1.md`；新增离线契约测试 `tests/test_week5_erpnext.py`，全量 `pytest` 67/67 通过，零新增依赖，本周 API 花费 `$0.00`（累计 `$0.084578`），并在本地 `main` 提交。
+- 没做完 / 卡住：无阻塞；官方 `test` 与 35 条 `policy-heldout` 保持 `0444` 只读与原 SHA-256 完好未触碰。
+- 决定及理由：保持纯 Python 3.12 标准库实现 HTTP REST 适配器与契约测试，否决引入第三方 Frappe/HTTP SDK 以维持零新增依赖；容器内初始化采用单行 base64 `exec(..., {})` 传入 `bench console`，否决多行直接管道输入（避免 IPython 自动缩进与推导式作用域异常）；Review UI 在用户未配置或 ERPNext 离线时不静默伪造实时写入，而是返回 HTTP 503 并提示显式切换 `Stub` 离线演示模式；注：实际复核服务路径为 `src/expense_audit_agent/review_ui/server.py`（非 `review/server.py`）。
+- 下一步 / 建议谁接：进入第 6 周（互链且对等的 `README.md` 与 `README.zh-CN.md`、上线与启动排障手册、中英使用说明、访谈纪要、ROI 模板、通核 i18n 与评测报告初稿），由 Antigravity 或其他编码 agent 接手。

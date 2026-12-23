@@ -25,6 +25,8 @@ ALLOWED_EVENT_TYPES = frozenset(
         "human_review_rejected",
         "human_review_edited",
         "draft_preview_generated",
+        "erp_draft_created",
+        "erp_draft_failed",
         "guardrail_triggered",
     }
 )
@@ -74,6 +76,12 @@ class AuditEvent:
     reason: Optional[str]
     edited_fields: Optional[Dict[str, Any]]
     erp_draft_docstatus: Optional[int]
+    erp_doc_name: Optional[str] = None
+    erp_deduplicated: Optional[bool] = None
+    erp_mode: Optional[str] = None
+    docstatus: Optional[int] = None
+    deduplicated: Optional[bool] = None
+    reviewer_action: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -103,6 +111,9 @@ class AuditLog:
         reason: Optional[str] = None,
         edited_fields: Optional[Mapping[str, Any]] = None,
         erp_draft_docstatus: Optional[int] = None,
+        erp_doc_name: Optional[str] = None,
+        erp_deduplicated: Optional[bool] = None,
+        erp_mode: Optional[str] = None,
         request_id: Optional[str] = None,
         extra_secrets: Sequence[str] = (),
     ) -> AuditEvent:
@@ -146,6 +157,12 @@ class AuditLog:
             reason=redact_secrets(reason.strip(), extra_secrets) if reason else None,
             edited_fields=_sanitize_value(dict(edited_fields), extra_secrets) if edited_fields else None,
             erp_draft_docstatus=erp_draft_docstatus,
+            erp_doc_name=redact_secrets(str(erp_doc_name), extra_secrets) if erp_doc_name else None,
+            erp_deduplicated=erp_deduplicated,
+            erp_mode=redact_secrets(str(erp_mode), extra_secrets) if erp_mode else None,
+            docstatus=erp_draft_docstatus,
+            deduplicated=erp_deduplicated,
+            reviewer_action=human_action,
         )
 
         self.log_path.parent.mkdir(parents=True, exist_ok=True)

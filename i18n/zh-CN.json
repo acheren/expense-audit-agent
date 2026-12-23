@@ -5,8 +5,8 @@
   },
   "app": {
     "title": "expense-audit-agent",
-    "subtitle": "费用报销审核复核台（第 3 周 · 制度检查、人工确认与审计日志）",
-    "fictional_badge": "虚构演示 · Lumen Grove Pte. Ltd.",
+    "subtitle": "费用报销审核复核台（第 5 周 · 制度检查、人工确认与真实 ERPNext 草稿对接）",
+    "fictional_badge": "虚构演示 · Lumen Grove / LumenGrid",
     "lang_switch_label": "界面语言",
     "switch_to_en": "EN",
     "switch_to_zh": "中文"
@@ -23,8 +23,13 @@
     "llm_config_label": "模型环境变量",
     "llm_config_ready": "已通过环境变量配置",
     "llm_config_incomplete": "尚未配置（请在 .env 设置 LLM_*）",
+    "erp_label": "ERPNext HRMS 后端",
+    "erp_loading": "检查 ERP 连接…",
+    "erp_online": "ERPNext 在线（仅 Draft）",
+    "erp_offline": "ERPNext 离线（可切换 Stub 降级）",
+    "erp_stub": "Stub 模式（离线演示）",
     "budget_label": "MVP 预算护栏",
-    "budget_cap_note": "总上限 10.00 美元（第 3 周确定性规则检查不额外产生模型调用费用）。",
+    "budget_cap_note": "总上限 10.00 美元（第 5 周 ERPNext 对接不额外产生大模型 API 费用）。",
     "budget_status_ok": "预算内",
     "budget_status_stopped": "已达预算上限 — 停止调用"
   },
@@ -109,11 +114,26 @@
     "edit_heading": "可修订字段（点击「修改字段并重跑规则」生效）",
     "reason_label": "审核理由（驳回或修改字段时必填）",
     "reason_placeholder": "请填写清晰的审计理由（驳回或修改字段必填）…",
-    "btn_approve": "批准并生成草稿预览",
+    "erp_mode_label": "ERP 写入目标",
+    "erp_mode_auto": "自动（已配置时直连 ERPNext）",
+    "erp_mode_erpnext": "真实 ERPNext（127.0.0.1:8080）",
+    "erp_mode_stub": "Stub（离线演示模式）",
+    "btn_approve": "同意并创建 ERP Draft",
     "btn_reject": "驳回报销单",
     "btn_edit": "修改字段并重跑规则",
+    "btn_switch_stub": "切换至 Stub 离线演示模式",
     "reason_required_err": "执行驳回或修改字段操作时，必须填写非空审核理由。",
     "readonly_notice": "只读审计员角色不可执行批准、驳回或修改操作（LG-EXP-10.1）。",
+    "erp_offline_notice": "本地 ERPNext 当前离线或不可达。请确认本地 ERPNext 容器运行正常，或显式切换为 Stub 离线演示模式。",
+    "erp_guardrail_notice": "安全护栏已拦截（仅允许 Draft 且拦截提示注入 LG-EXP-8.2），未向 ERP 写入任何单据。",
+    "erp_result_heading": "已创建的 ERP Draft 报销单",
+    "erp_doc_label": "ERP 单据编号",
+    "erp_open_link": "在 ERPNext 中打开草稿",
+    "erp_docstatus_badge": "docstatus=0 (Draft)",
+    "erp_badge_created": "新建 Draft",
+    "erp_badge_dedup": "命中幂等防重",
+    "erp_badge_live": "真实 ERPNext",
+    "erp_badge_stub": "Stub 离线",
     "action_saved_prefix": "已追加写入审计日志：",
     "draft_heading": "待提交 ERP Draft 预览（只读 · docstatus=0 · 禁止自动提交）",
     "audit_heading": "追加写审计时间线",
@@ -122,10 +142,10 @@
     "audit_actor": "操作者",
     "audit_event": "动作 / 事件",
     "audit_decision": "判定结果",
-    "audit_reason": "理由与命中条款"
+    "audit_reason": "理由、条款与 ERP 单号"
   },
   "footer": {
     "disclaimer": "本作品仅用于个人作品集展示。公司、员工、合成报销单与 policy-v0.1 制度全部为虚构，不含任何真实公司或个人数据。",
-    "credits": "上游署名：CORD v2 小票数据集（NAVER CLOVA，CC BY 4.0）；Frappe ERPNext 与 Frappe HRMS（GPL-3.0，计划于第 5 周仅通过 HTTP API 对接，不拷贝源码）。"
+    "credits": "上游署名：CORD v2 小票数据集（NAVER CLOVA，CC BY 4.0）；Frappe ERPNext 与 Frappe HRMS（GPL-3.0，仅通过本地 HTTP REST API 创建 Draft，不拷贝源码）。"
   }
 }

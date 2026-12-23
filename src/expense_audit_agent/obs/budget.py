@@ -57,9 +57,13 @@ FALLBACK_PRICING_PER_1M: Dict[str, float] = {
 }
 
 _BEARER_RE = re.compile(r"(Bearer\s+)[A-Za-z0-9._\-+/=]{4,}", re.IGNORECASE)
+_FRAPPE_TOKEN_RE = re.compile(r"(\btoken\s+)[A-Za-z0-9._\-+/=]{3,}:[A-Za-z0-9._\-+/=]{3,}", re.IGNORECASE)
 _SK_KEY_RE = re.compile(r"\bsk-[A-Za-z0-9_\-]{6,}\b")
 _QUERY_SECRET_RE = re.compile(r"([?&](?:api_key|key|token|secret)=)[^&\s'\"]+", re.IGNORECASE)
-_ENV_SECRET_RE = re.compile(r"((?:LLM_API_KEY|API_KEY|API_SECRET|ERP_TOKEN)\s*[=:]\s*)[^\s'\",;]+", re.IGNORECASE)
+_ENV_SECRET_RE = re.compile(
+    r"((?:LLM_API_KEY|ERPNEXT_API_KEY|ERPNEXT_API_SECRET|API_KEY|API_SECRET|ERP_TOKEN)\s*[=:]\s*)[^\s'\",;]+",
+    re.IGNORECASE,
+)
 _COOKIE_HEADER_RE = re.compile(r"((?:Set-)?Cookie\s*:\s*)[^\r\n]+", re.IGNORECASE)
 
 
@@ -124,12 +128,13 @@ class BudgetStatus:
 
 
 def redact_secrets(text: str, extra_secrets: Iterable[str] = ()) -> str:
-    """Scrub API keys, Bearer headers, cookies, env key assignments, and secret query params."""
+    """Scrub API keys, Bearer/Frappe token headers, cookies, env key assignments, and secret query params."""
     redacted = str(text)
     for secret in extra_secrets:
         if secret and len(secret) >= 4:
             redacted = redacted.replace(secret, "***REDACTED***")
     redacted = _BEARER_RE.sub(r"\1***REDACTED***", redacted)
+    redacted = _FRAPPE_TOKEN_RE.sub(r"\1***REDACTED***", redacted)
     redacted = _SK_KEY_RE.sub("***REDACTED***", redacted)
     redacted = _QUERY_SECRET_RE.sub(r"\1***REDACTED***", redacted)
     redacted = _ENV_SECRET_RE.sub(r"\1***REDACTED***", redacted)
