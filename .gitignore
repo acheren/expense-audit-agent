@@ -11,11 +11,11 @@ logs/
 *.log
 
 # datasets and receipts (CORD is large; real receipts must never be committed)
-data/
-datasets/
-cord/
-raw-data/
-receipts/
+/data/
+/datasets/
+/cord/
+/raw-data/
+/receipts/
 *.parquet
 
 # model and eval outputs
@@ -33,6 +33,7 @@ credentials.json
 # python / node
 __pycache__/
 *.py[cod]
+.pytest_cache/
 .venv/
 venv/
 node_modules/

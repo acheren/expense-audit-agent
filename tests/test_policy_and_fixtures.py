@@ -63,22 +63,27 @@ class TestPolicyAndWeek1Fixtures(unittest.TestCase):
             (REPO_ROOT / "eval" / "splits" / "split-manifest.json").read_text(encoding="utf-8")
         )
         fe = manifest["field_extraction"]
-        self.assertEqual(fe["download_status"], "NOT_DOWNLOADED_WEEK1")
+        self.assertEqual(fe["download_status"], "DOWNLOADED_VERIFIED_WEEK2")
         self.assertTrue(fe["test_sealed"])
         self.assertEqual(fe["official_counts"], {"train": 800, "dev": 100, "test": 100})
         self.assertEqual(fe["unsealed_test_ids"], [])
+        self.assertEqual(len(fe["test_sealed_files"]), 1)
+        self.assertEqual(len(fe["test_sealed_files"][0]["sha256"]), 64)
 
         pc = manifest["policy_compliance"]
         self.assertNotIn("test", pc["source_splits_allowed"])
         self.assertIn("test", pc["source_splits_forbidden"])
-        self.assertEqual(pc["dev_case_ids"], [])
-        self.assertEqual(pc["heldout_case_ids"], [])
+        self.assertEqual(len(pc["dev_case_ids"]), 65)
+        self.assertEqual(len(pc["heldout_case_ids"]), 35)
+        self.assertTrue(set(pc["dev_case_ids"]).isdisjoint(set(pc["heldout_case_ids"])))
+        self.assertTrue(all("test" not in cid for cid in pc["dev_case_ids"] + pc["heldout_case_ids"]))
+        self.assertEqual(len(pc["heldout_gold_sha256"]), 64)
 
     def test_env_example_and_gitignore_requirements(self) -> None:
         env_example = (REPO_ROOT / ".env.example").read_text(encoding="utf-8")
-        self.assertIn("LLM_BASE_URL=https://api.deepseek.com", env_example)
+        self.assertIn("LLM_BASE_URL=https://openrouter.ai/api/v1", env_example)
         self.assertIn("LLM_API_KEY=\n", env_example)
-        self.assertIn("LLM_MODEL=deepseek-flash", env_example)
+        self.assertIn("LLM_MODEL=deepseek/deepseek-v4.1-flash-1214", env_example)
 
         gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
         for required in (".env", "!.env.example", ".local/", "data/", "*.parquet"):

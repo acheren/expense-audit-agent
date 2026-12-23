@@ -1,6 +1,6 @@
 # 数据卡：CORD v2（Consolidated Receipt Dataset）
 
-> **状态声明（第 1 周）：** 本文件仅完成来源、许可、署名、切分与下载步骤记录。**第 1 周不执行任何下载**；须待第 2 周获得用户书面批准后再下载。文中下载与校验命令均标注为「**未验证**」。
+> **状态声明（第 2 周已下载并封存）：** 已在用户批准后，于 `2026-12-22 PT` 通过纯标准库 HTTP 直接下载官方原始 Parquet 与元数据文件至被 `.gitignore` 忽略的 `data/cord-v2/`（**未执行任何数据集加载脚本或 `datasets` 第三方代码**），逐文件完成官方 LFS SHA-256 校验，并已立即封存官方 `test`（`chmod 0444`）及制度检查 `policy-heldout`（35 条，独立哈希封存）。
 
 ## 1. 基本信息
 
@@ -12,8 +12,8 @@
 | 官方推荐 v2 托管页 | [naver-clova-ix/cord-v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2)（Hugging Face） |
 | 许可证 | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/)（GitHub 许可字段 `CC-BY-4.0`，Hugging Face 页面标注 `cc-by-4.0`） |
 | 许可核实状态与日期 | 已核实（2026-12-02，依据 `docs/spec.md` 第 5.1 节与附录 A 当日复核） |
-| 计划本地存放路径 | `data/cord-v2/`（已在 `.gitignore` 中通过 `data/`、`cord/`、`*.parquet` 忽略，**严禁入库**） |
-| 当前下载状态 | **未下载**（第 1 周禁止下载；待第 2 周用户批准后执行） |
+| 本地存放路径 | `data/cord-v2/raw/`（`train` / `validation`）与 `data/cord-v2/sealed/test/`（`test`，只读 `0444`）；整体已被 `.gitignore` 忽略（`data/`、`*.parquet`），**严禁入库** |
+| 当前下载状态 | **已下载并校验（2026-12-22 PT）** — 共 8 个文件，总计约 2.31 GB，Parquet 字段 `["image", "ground_truth"]` |
 
 ### 关于 SROIE 的排除说明
 
@@ -25,92 +25,57 @@
 
 在项目 README、数据目录说明、评测报告与界面 About 中必须包含以下署名与说明：
 
-- **署名对象：** NAVER CLOVA 与 CORD 作者（Park 等，2019），来源仓库 `https://github.com/clovaai/cord` 及数据集 `https://huggingface.co/datasets/naver-clova-ix/cord-v2`。
-  - *待确认 / 待补全：* 完整论文 BibTeX 与全部合著者拼写，待第 2 周用户批准下载后对照官方仓库 README 原文核对补入，不在第 1 周凭记忆猜写。
+- **署名对象：** NAVER CLOVA 与 CORD 作者（Seunghyun Park, Seung Shin, Bado Lee, Junyeop Lee, Jaeheung Surh, Minjoon Seo, Hwalsuk Lee, 2019），官方仓库 `https://github.com/clovaai/cord` 及 Hugging Face 数据集 `https://huggingface.co/datasets/naver-clova-ix/cord-v2`。
+- **官方 BibTeX（已核对）：**
+  ```bibtex
+  @article{park2019cord,
+    title={CORD: A Consolidated Receipt Dataset for Post-OCR Parsing},
+    author={Park, Seunghyun and Shin, Seung and Lee, Bado and Lee, Junyeop and Surh, Jaeheung and Seo, Minjoon and Lee, Hwalsuk},
+    booktitle={Document Intelligence Workshop at Neural Information Processing Systems},
+    year={2019}
+  }
+  ```
 - **许可链接：** Creative Commons Attribution 4.0 International ([CC BY 4.0](http://creativecommons.org/licenses/by/4.0/))。
-- **修改声明（CC BY 4.0 要求）：** 本项目**不涂改** CORD v2 原始图像和公开 JSON 标注；我们在独立文件中通过图像 ID 关联虚构公司 `Lumen Grove Pte. Ltd.` 的报销单元数据与人工按 `policy-v0.1` 制作的合规金标准标注。
+- **修改声明（CC BY 4.0 要求）：** 本项目**不涂改** CORD v2 原始图像和公开 JSON 标注；我们在独立文件中通过样本 ID 关联虚构公司 `Lumen Grove Pte. Ltd.` 的报销元数据与人工按 `policy-v0.1` 制作的合规金标准标注。
 - **非背书声明：** 本项目为独立作品集项目，未获得 NAVER CLOVA 或 CORD 作者的官方认可或背书。
 
 ---
 
-## 3. 样本构成与已知局限
+## 3. 实测样本构成与已知局限
 
-- **总规模与体积：** `1,000` 条公开样本，约 `2.31 GB`（论文提到的逾 11,000 张更大数据集并未作为同等完整公开集放出；本项目仅使用此 1,000 张公开样本）。
-- **版本差异：** CORD v2 相对 v1 校对过错误标注，并为 `valid_line` 增加了 `sub_group_id` 字段，是官方推荐版本。
-- **语言、地区与币种：** 印尼商店与餐饮小票，币种主要为印尼盾（`IDR`）。
-- **包含标注：** 小票图像、OCR 文本框及多层语义标注（如菜单明细 `menu`、小计 `sub_total`、合计 `total` 等）。
+- **总规模与实测分布：** `1,000` 条公开样本（`train: 800`、`validation(dev): 100`、`test: 100`），原始 Parquet 总计 `2,307,286,272` 字节（约 `2.31 GB`）。
+- **实测 `dev` 图像与标注覆盖（仅检查 `dev`，未读取 `test` 任何行）：**
+  - 图片格式：`100/100` 为 `image/png`，文件体积最小 `303 KB`、中位 `1,605 KB`、最大 `11,981 KB`。送往视觉模型前在内存中对超大图像做等比缩放与 JPEG 压缩（不改动本地原始文件）。
+  - `gt_parse` 字段覆盖：`total` `98/100`、`subtotal` `67/100`、`tax` `47/100`、`line_items`（`menu`）`100/100`。
 - **已知删减与局限（必须在评测报告中如实说明）：**
-  1. 因印尼法律原因，论文中的部分类别未随公开集发布——尤其是 `store_info`、`payment_info`、`etc` 已从公开目标类中移除。因此商户名可能缺失或仅能从票面 OCR 文本推断，会影响商户字段准确率，亦严禁人工“编造真实店主身份或支付账号”去补全这些被删减的字段。
+  1. 因印尼法律原因，论文中的 `store_info`、`payment_info`、`etc` 已从公开目标类中移除。因此 `merchant` 与 `date` 在 CORD v2 `gt_parse` 中**无金标准标注**；评测报告中对这两个字段只如实报告非空抽取率，不编造准确率，亦严禁伪造店主身份或支付账号。
   2. 原始票据**不含**报销制度、员工、事由、类别、预算或是否违规标签；违规检测标注由本项目按虚构制度 `policy-v0.1` 合成并人工标定。
-  3. 本项目因此**不宣称**支持中国增值税专用发票验真或银行/税务接口。
+  3. 币种为印尼盾（`IDR`），本项目**不宣称**支持中国增值税专用发票验真或银行/税务接口。
 
 ---
 
-## 4. 官方 Train / Dev / Test 划分说明
+## 4. 已下载文件、官方来源 URL 与 SHA-256 校验清单
 
-CORD v2 官方划分共 1,000 条样本：
+> 完整机器可读清单同步保存在 [eval/splits/split-manifest.json](../eval/splits/split-manifest.json)。所有 Parquet 文件的 SHA-256 均已与 Hugging Face 官方 LFS OID 比对一致；`test` 仅读取 Parquet Footer 元数据校验行数（`100`），**零行内容读取**。
 
-| 官方 Split | 样本数 | 本项目允许用途 | 本项目严格限制 |
-| --- | ---: | --- | --- |
-| `train` | `800` | ① 如需少量 few-shot 示例，仅可从中挑选并在 `eval/splits/split-manifest.json` 登记精确 ID；② 作为制度检查合成案件的抽样池之一 | 未登记的样本不得悄悄用作 few-shot |
-| `dev`（Hugging Face 中可能名为 `validation`，下载后核实） | `100` | 字段抽取提示词、工具参数、规范化与后处理规则的**唯一调参开发集**；亦可作为制度检查合成案件的抽样池之一（与官方 `test` 严格隔离） | — |
-| `test` | `100` | 仅限经用户明确批准后运行预先登记的评测脚本并查看**汇总指标** | **默认严禁打开图像、标注或逐条查看错误**；不得用于调参或制度检查开发 |
-
-> 完整切分锁定与制度检查 held-out 封存流程见 [eval-splits.md](eval-splits.md) 与 [split-manifest.json](../eval/splits/split-manifest.json)。
-
----
-
-## 5. 隐私与存储隔离检查
-
-- 本数据集为公开基准数据集，不含用户个人数据或真实公司/店铺票据。
-- `.gitignore` 已忽略 `data/`、`datasets/`、`cord/`、`raw-data/`、`receipts/`、`*.parquet`、`.local/`，避免 2.31 GB 原始数据误入 git。
-- 若未来另行启动第 0 阶段真实试用，真实票据须存放于 `.local/real-trial/`，严禁与 `data/cord-v2/` 混放或混评。
+| Split | 原始文件（Hugging Face `naver-clova-ix/cord-v2`） | 行数 | 字节数 | SHA-256 | 状态 |
+| --- | --- | ---: | ---: | --- | --- |
+| `meta` | [`README.md`](https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/README.md) | — | 27 | `835f3f7d88a86e05a882c6a6b6333da6ab874776385f85473798769d767c2fca` | 已校验 |
+| `meta` | [`dataset_infos.json`](https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/dataset_infos.json) | — | 1,048 | `f6bf08c14985d5dfd9d26f7dcbfbe1f662891c6dadc284ecd3dc57716a49e7da` | 已校验 |
+| `train` | [`data/train-00000-of-00004-b4aaeceff1d90ecb.parquet`](https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/train-00000-of-00004-b4aaeceff1d90ecb.parquet) | 200 | 490,224,630 | `da3994eee1bf9bd3c57f0d53a72c3a6812c8696c5ba26245987949ddf73483cc` | 已校验 |
+| `train` | [`data/train-00001-of-00004-7dbbe248962764c5.parquet`](https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/train-00001-of-00004-7dbbe248962764c5.parquet) | 200 | 441,418,432 | `cce4def16a0d6a6c75f80be712f7494c56c318a8829b712f5c62650155c9e58e` | 已校验 |
+| `train` | [`data/train-00002-of-00004-688fe1305a55e5cc.parquet`](https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/train-00002-of-00004-688fe1305a55e5cc.parquet) | 200 | 443,802,181 | `591e2db8fe8b1d364b054f46e8c375b7f00e72578914ba46a573b6858162cab2` | 已校验 |
+| `train` | [`data/train-00003-of-00004-2d0cd200555ed7fd.parquet`](https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/train-00003-of-00004-2d0cd200555ed7fd.parquet) | 200 | 455,555,434 | `1ffd9de8d6fbcee7630fd4cdfedff05b9b7fabc0fae4fc17557c5fe7cf178748` | 已校验 |
+| `dev` (`validation`) | [`data/validation-00000-of-00001-cc3c5779fe22e8ca.parquet`](https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/validation-00000-of-00001-cc3c5779fe22e8ca.parquet) | 100 | 242,080,800 | `0d0f6dac11fdcc549de2746aa9f53136a3bc22a2a1aff2b0b847f7622ad60c15` | 已校验（本周唯一调参集） |
+| `test` | [`data/test-00000-of-00001-9c204eb3f4e11791.parquet`](https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/test-00000-of-00001-9c204eb3f4e11791.parquet) | 100 | 234,202,795 | `51c65f1788faff392abe2a0b55b023eb23e9be551c509138eaa3a832514224e7` | **已封存（`0444`，代码禁读）** |
 
 ---
 
-## 6. 下载与下载后校验步骤（第 1 周禁止执行）
+## 5. 官方划分与封存执行结果
 
-> **重要提醒：**
-> 1. **本周（第 1 周）禁止运行以下任何命令。**
-> 2. 须在第 2 周获得用户书面批准、确认本机磁盘至少有 5 GB 可用空间、并安装所需 Python 依赖后再执行。
-> 3. 以下全部命令在本周均属「**未验证**」。
-
-### 步骤 A：准备工作（第 2 周，获批后执行，未验证）
-
-```bash
-# 未验证（第 1 周未执行）
-# 1. 创建隔离的本地虚拟环境（.venv 已被 .gitignore 忽略）
-python3 -m venv .venv
-source .venv/bin/activate
-
-# 2. 安装 Hugging Face datasets 与图像依赖（运行前请确认版本）
-pip install datasets pillow
-```
-
-### 步骤 B：下载 CORD v2 到被忽略的本地目录（第 2 周，获批后执行，未验证）
-
-```bash
-# 未验证（第 1 周未执行）
-# 参考 docs/spec.md 第 5.1 节；保存到被 .gitignore 忽略的 data/cord-v2/
-mkdir -p data/cord-v2
-python -c "from datasets import load_dataset; ds = load_dataset('naver-clova-ix/cord-v2'); ds.save_to_disk('data/cord-v2/hf_dataset'); print({k: len(v) for k, v in ds.items()})"
-```
-
-### 步骤 C：下载后自动化核验（不打开任何 test 样本内容，未验证）
-
-```bash
-# 未验证（第 1 周未执行）
-# 仅核对 split 名称与样本数量（期望 800 / 100 / 100），严禁打印 test split 的图像或 ground_truth
-python -c "
-from datasets import load_from_disk
-ds = load_from_disk('data/cord-v2/hf_dataset')
-for split_name, split_ds in ds.items():
-    print(f'{split_name}: {len(split_ds)} rows, columns={split_ds.column_names}')
-"
-```
-
-### 步骤 D：下载后必做收尾（第 2 周）
-
-1. 核对官方 Hugging Face 的验证集键名（`validation` 还是 `dev`）并更新本数据卡（注明实测日期与条数）。
-2. 在不打开 `test` 样本的前提下，立即按 [eval-splits.md](eval-splits.md) 完成制度检查 `policy-dev` / `policy-heldout` 的分层抽样与 SHA-256 封存。
-3. 核对 `git status`（若已初始化仓库）确保 `data/cord-v2/` 中无任何文件暴露在未忽略状态。
+- **官方 `test`（100 条）：** 存放于 `data/cord-v2/sealed/test/test-00000-of-00001-9c204eb3f4e11791.parquet`（只读权限 `0444`）；`CordDatasetLoader` 与复核 UI 路由在代码层硬拦截任何对 `test` 的读取（抛出 `SealedSplitAccessError` / 返回 HTTP 403）。
+- **制度检查 `policy-heldout`（35 条）：** 仅从 `train` + `dev` 以固定种子 `20261203` 确定性抽取（与 `policy-dev` 65 条完全互斥、与官方 `test` 零重叠），清单写入 `eval/splits/split-manifest.json`，本地只读封存文件位于 `.local/sealed/policy-heldout-gold.json`（SHA-256 `4d294ea1ad83ee35bae547d50020c21770e5b215d43f0fa770515a23a9d24cf4`）。
+- **可复现的直下与校验命令（已于 2026-12-22 验证通过，不执行任何第三方数据集加载脚本）：**
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m expense_audit_agent.data.cord
+  ```

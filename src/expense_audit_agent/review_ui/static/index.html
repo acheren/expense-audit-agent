@@ -53,15 +53,66 @@
       </div>
     </section>
 
-    <section class="workspace-grid" aria-label="Review workspace placeholders">
-      <article class="panel">
+    <section class="toolbar-card" aria-label="Receipt selector">
+      <div class="toolbar-row">
+        <label for="sample-select" class="toolbar-label" data-i18n="review.sample_label">__REVIEW_SAMPLE_LABEL__</label>
+        <select id="sample-select" class="sample-select"></select>
+        <button type="button" id="extract-btn" class="primary-btn" data-i18n="review.extract_button">__REVIEW_EXTRACT_BUTTON__</button>
+      </div>
+      <p class="toolbar-note" data-i18n="review.sealed_notice">__REVIEW_SEALED_NOTICE__</p>
+      <p id="extract-error" class="error-banner" hidden></p>
+    </section>
+
+    <section class="review-split" aria-label="Original receipt and structured extraction">
+      <article class="panel receipt-panel">
         <div class="panel-header">
           <h3 data-i18n="panels.receipt_title">__PANELS_RECEIPT_TITLE__</h3>
-          <span class="badge badge-muted" data-i18n="panels.receipt_badge">__PANELS_RECEIPT_BADGE__</span>
+          <span class="badge badge-accent" data-i18n="panels.receipt_badge">__PANELS_RECEIPT_BADGE__</span>
         </div>
-        <p class="panel-body" data-i18n="panels.receipt_placeholder">__PANELS_RECEIPT_PLACEHOLDER__</p>
+        <div id="receipt-image-container" class="receipt-image-wrap">
+          <p id="receipt-empty-msg" class="panel-body" data-i18n="panels.receipt_placeholder">__PANELS_RECEIPT_PLACEHOLDER__</p>
+          <img id="receipt-img" class="receipt-img" alt="Original receipt image" hidden />
+        </div>
       </article>
 
+      <article class="panel extract-panel">
+        <div class="panel-header">
+          <h3 data-i18n="panels.extract_title">__PANELS_EXTRACT_TITLE__</h3>
+          <span id="extract-source-badge" class="badge badge-muted" data-i18n="panels.extract_badge">__PANELS_EXTRACT_BADGE__</span>
+        </div>
+        <div id="extract-empty" class="panel-body" data-i18n="panels.extract_placeholder">__PANELS_EXTRACT_PLACEHOLDER__</div>
+        <div id="extract-details" hidden>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="review.field_col">Field</th>
+                <th data-i18n="review.normalized_col">Normalized</th>
+                <th data-i18n="review.raw_col">Raw / Evidence</th>
+              </tr>
+            </thead>
+            <tbody id="fields-tbody"></tbody>
+          </table>
+
+          <h4 class="sub-heading" data-i18n="review.line_items_heading">Extracted Line Items</h4>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="review.item_name">Item</th>
+                <th data-i18n="review.item_qty">Qty</th>
+                <th data-i18n="review.item_unit">Unit Price</th>
+                <th data-i18n="review.item_total">Line Total</th>
+              </tr>
+            </thead>
+            <tbody id="items-tbody"></tbody>
+          </table>
+
+          <h4 class="sub-heading" data-i18n="review.obs_heading">Call Observability</h4>
+          <div id="obs-bar" class="obs-grid"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="workspace-grid" aria-label="Upcoming milestone placeholders">
       <article class="panel">
         <div class="panel-header">
           <h3 data-i18n="panels.policy_title">__PANELS_POLICY_TITLE__</h3>

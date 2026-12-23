@@ -1,0 +1,1076 @@
+{
+  "schema_version": "dev-eval-v1",
+  "version": "dev-smoke-v0.1",
+  "generated_at": "2026-12-22T23:21:18.796133-08:00",
+  "split": "dev",
+  "test_split_untouched": true,
+  "prompt_version": "extract-v0.1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "base_url_host": "openrouter.ai",
+  "budget_stop_usd": 1.5,
+  "stopped_for_budget": false,
+  "budget_stop_reason": null,
+  "cumulative_budget_usd": 0.001688,
+  "metrics": {
+    "n_samples": 10,
+    "json_valid_rate": 1.0,
+    "fields": {
+      "total": {
+        "n_gold_present": 10,
+        "normalized_exact_match": 1.0,
+        "raw_exact_match": 0.9,
+        "mae_idr": 0.0,
+        "median_ae_idr": 0.0,
+        "null_gold_count": 0,
+        "null_agreement_rate": null
+      },
+      "subtotal": {
+        "n_gold_present": 6,
+        "normalized_exact_match": 0.8333,
+        "raw_exact_match": 0.8333,
+        "mae_idr": 0.0,
+        "median_ae_idr": 0.0,
+        "null_gold_count": 4,
+        "null_agreement_rate": 1.0
+      },
+      "tax": {
+        "n_gold_present": 4,
+        "normalized_exact_match": 1.0,
+        "raw_exact_match": 1.0,
+        "mae_idr": 0.0,
+        "median_ae_idr": 0.0,
+        "null_gold_count": 6,
+        "null_agreement_rate": 1.0
+      },
+      "currency": {
+        "n_gold_present": 10,
+        "normalized_exact_match": 1.0,
+        "expected_gold_currency": "IDR"
+      },
+      "line_items": {
+        "macro_precision": 0.65,
+        "macro_recall": 0.7333,
+        "macro_f1": 0.68,
+        "macro_name_only_f1": 0.7467
+      },
+      "merchant": {
+        "gold_annotated_in_cord_v2": false,
+        "note": "store_info omitted from public CORD v2 due to Indonesian legal rules",
+        "non_null_extraction_rate": 0.2
+      },
+      "date": {
+        "gold_annotated_in_cord_v2": false,
+        "note": "receipt date omitted from public CORD v2 gt_parse",
+        "non_null_extraction_rate": 0.0
+      }
+    },
+    "observability": {
+      "total_cost_usd": 0.001581,
+      "mean_cost_usd": 0.000158,
+      "total_prompt_tokens": 12696,
+      "total_completion_tokens": 3723,
+      "latency_p50_ms": 4101.0,
+      "latency_p95_ms": 6199.5
+    },
+    "failure_cases": [
+      {
+        "id": "cord-v2-dev-002",
+        "split": "dev",
+        "stage": "extract",
+        "input_summary": "CORD v2 dev receipt cord-v2-dev-002",
+        "expected": {
+          "total": "20000",
+          "subtotal": "18181",
+          "tax": "1818",
+          "line_item_count": 1
+        },
+        "actual": {
+          "total": "20000",
+          "subtotal": "18181",
+          "tax": "1818",
+          "line_item_count": 1,
+          "line_items_f1": 0.0
+        },
+        "error_type": "字段错误",
+        "policy_clause": null,
+        "notes": "line_items_f1=0.000"
+      },
+      {
+        "id": "cord-v2-dev-004",
+        "split": "dev",
+        "stage": "extract",
+        "input_summary": "CORD v2 dev receipt cord-v2-dev-004",
+        "expected": {
+          "total": "41000",
+          "subtotal": "41000",
+          "tax": null,
+          "line_item_count": 1
+        },
+        "actual": {
+          "total": "41000",
+          "subtotal": null,
+          "tax": null,
+          "line_item_count": 2,
+          "line_items_f1": 0.666667
+        },
+        "error_type": "字段错误",
+        "policy_clause": null,
+        "notes": "subtotal(gold=41000, pred=None); line_items_f1=0.667"
+      },
+      {
+        "id": "cord-v2-dev-005",
+        "split": "dev",
+        "stage": "extract",
+        "input_summary": "CORD v2 dev receipt cord-v2-dev-005",
+        "expected": {
+          "total": "8000",
+          "subtotal": "7273",
+          "tax": "727",
+          "line_item_count": 1
+        },
+        "actual": {
+          "total": "8000",
+          "subtotal": "7273",
+          "tax": "727",
+          "line_item_count": 1,
+          "line_items_f1": 0.0
+        },
+        "error_type": "字段错误",
+        "policy_clause": null,
+        "notes": "line_items_f1=0.000"
+      },
+      {
+        "id": "cord-v2-dev-006",
+        "split": "dev",
+        "stage": "extract",
+        "input_summary": "CORD v2 dev receipt cord-v2-dev-006",
+        "expected": {
+          "total": "123000",
+          "subtotal": null,
+          "tax": null,
+          "line_item_count": 3
+        },
+        "actual": {
+          "total": "123000",
+          "subtotal": null,
+          "tax": null,
+          "line_item_count": 3,
+          "line_items_f1": 0.333333
+        },
+        "error_type": "字段错误",
+        "policy_clause": null,
+        "notes": "line_items_f1=0.333"
+      }
+    ]
+  },
+  "records": [
+    {
+      "sample_id": "cord-v2-dev-000",
+      "index": 0,
+      "split": "dev",
+      "gold": {
+        "sample_id": "cord-v2-dev-000",
+        "total_raw": "45,500",
+        "total": "45500",
+        "subtotal_raw": null,
+        "subtotal": null,
+        "tax_raw": null,
+        "tax": null,
+        "currency": "IDR",
+        "line_items": [
+          {
+            "name": "REAL GANACHE",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "16,500",
+            "line_total": "16500"
+          },
+          {
+            "name": "EGG TART",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "13,000",
+            "line_total": "13000"
+          },
+          {
+            "name": "PIZZA TOAST",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "16,000",
+            "line_total": "16000"
+          }
+        ],
+        "merchant_annotated": false,
+        "date_annotated": false
+      },
+      "prediction": {
+        "claim_id": "cord-v2-dev-000",
+        "prompt_version": "extract-v0.1",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "merchant_raw": null,
+        "merchant": null,
+        "date_raw": null,
+        "date": null,
+        "currency_raw": "IDR",
+        "currency": "IDR",
+        "subtotal_raw": null,
+        "subtotal": null,
+        "tax_raw": null,
+        "tax": null,
+        "service_charge_raw": null,
+        "service_charge": null,
+        "discount_raw": null,
+        "discount": null,
+        "total_raw": "45,500",
+        "total": "45500",
+        "line_items": [
+          {
+            "name": "REAL GANACHE",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "16,500",
+            "line_total": "16500"
+          },
+          {
+            "name": "EGG TART",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "13,000",
+            "line_total": "13000"
+          },
+          {
+            "name": "PIZZA TOAST",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "16,000",
+            "line_total": "16000"
+          }
+        ],
+        "evidence": {
+          "merchant_text": null,
+          "date_text": null,
+          "subtotal_text": null,
+          "tax_text": null,
+          "total_text": "TOTAL 45,500"
+        },
+        "confidence": "medium",
+        "prompt_tokens": 1351,
+        "completion_tokens": 159,
+        "cost_usd": 6.676e-05,
+        "cost_source": "provider_bill",
+        "latency_ms": 3002,
+        "retries": 0
+      },
+      "error": null,
+      "latency_ms": 3002,
+      "cost_usd": 6.676e-05,
+      "cost_source": "provider_bill",
+      "prompt_tokens": 1351,
+      "completion_tokens": 159
+    },
+    {
+      "sample_id": "cord-v2-dev-001",
+      "index": 1,
+      "split": "dev",
+      "gold": {
+        "sample_id": "cord-v2-dev-001",
+        "total_raw": "23.000",
+        "total": "23000",
+        "subtotal_raw": null,
+        "subtotal": null,
+        "tax_raw": null,
+        "tax": null,
+        "currency": "IDR",
+        "line_items": [
+          {
+            "name": "Kopi Susu Kolonel",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "23.000",
+            "line_total": "23000"
+          }
+        ],
+        "merchant_annotated": false,
+        "date_annotated": false
+      },
+      "prediction": {
+        "claim_id": "cord-v2-dev-001",
+        "prompt_version": "extract-v0.1",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "merchant_raw": null,
+        "merchant": null,
+        "date_raw": null,
+        "date": null,
+        "currency_raw": "IDR",
+        "currency": "IDR",
+        "subtotal_raw": null,
+        "subtotal": null,
+        "tax_raw": null,
+        "tax": null,
+        "service_charge_raw": null,
+        "service_charge": null,
+        "discount_raw": null,
+        "discount": null,
+        "total_raw": "23.000",
+        "total": "23000",
+        "line_items": [
+          {
+            "name": "Kopi Susu Kolonel",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "23.000",
+            "line_total": "23000"
+          }
+        ],
+        "evidence": {
+          "merchant_text": null,
+          "date_text": null,
+          "subtotal_text": null,
+          "tax_text": null,
+          "total_text": "Total 23.000"
+        },
+        "confidence": "medium",
+        "prompt_tokens": 1655,
+        "completion_tokens": 287,
+        "cost_usd": 0.00023945,
+        "cost_source": "provider_bill",
+        "latency_ms": 7338,
+        "retries": 0
+      },
+      "error": null,
+      "latency_ms": 7338,
+      "cost_usd": 0.00023945,
+      "cost_source": "provider_bill",
+      "prompt_tokens": 1655,
+      "completion_tokens": 287
+    },
+    {
+      "sample_id": "cord-v2-dev-002",
+      "index": 2,
+      "split": "dev",
+      "gold": {
+        "sample_id": "cord-v2-dev-002",
+        "total_raw": "20,000",
+        "total": "20000",
+        "subtotal_raw": "18,181",
+        "subtotal": "18181",
+        "tax_raw": "1,818",
+        "tax": "1818",
+        "currency": "IDR",
+        "line_items": [
+          {
+            "name": "S-Ovaltine 50%",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": "20,000",
+            "unit_price": "20000",
+            "line_total_raw": "20,000",
+            "line_total": "20000"
+          }
+        ],
+        "merchant_annotated": false,
+        "date_annotated": false
+      },
+      "prediction": {
+        "claim_id": "cord-v2-dev-002",
+        "prompt_version": "extract-v0.1",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "merchant_raw": "KOI The",
+        "merchant": "koi the",
+        "date_raw": null,
+        "date": null,
+        "currency_raw": "IDR",
+        "currency": "IDR",
+        "subtotal_raw": "18,181",
+        "subtotal": "18181",
+        "tax_raw": "1,818",
+        "tax": "1818",
+        "service_charge_raw": null,
+        "service_charge": null,
+        "discount_raw": null,
+        "discount": null,
+        "total_raw": "20,000",
+        "total": "20000",
+        "line_items": [
+          {
+            "name": "S-Ovaltine",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": "20,000",
+            "unit_price": "20000",
+            "line_total_raw": "20,000",
+            "line_total": "20000"
+          }
+        ],
+        "evidence": {
+          "merchant_text": "KOI The",
+          "date_text": null,
+          "subtotal_text": "Subtotal: 18,181",
+          "tax_text": "PB1: 1,818",
+          "total_text": "Total: 20,000"
+        },
+        "confidence": "medium",
+        "prompt_tokens": 867,
+        "completion_tokens": 436,
+        "cost_usd": 6.094e-05,
+        "cost_source": "provider_bill",
+        "latency_ms": 3970,
+        "retries": 0
+      },
+      "error": null,
+      "latency_ms": 3970,
+      "cost_usd": 6.094e-05,
+      "cost_source": "provider_bill",
+      "prompt_tokens": 867,
+      "completion_tokens": 436
+    },
+    {
+      "sample_id": "cord-v2-dev-003",
+      "index": 3,
+      "split": "dev",
+      "gold": {
+        "sample_id": "cord-v2-dev-003",
+        "total_raw": "28,000",
+        "total": "28000",
+        "subtotal_raw": "28,000",
+        "subtotal": "28000",
+        "tax_raw": "0",
+        "tax": "0",
+        "currency": "IDR",
+        "line_items": [
+          {
+            "name": "M-Caramel Black Tea",
+            "quantity_raw": "1X",
+            "quantity": "1",
+            "unit_price_raw": "@28,000",
+            "unit_price": "28000",
+            "line_total_raw": "28,000",
+            "line_total": "28000"
+          }
+        ],
+        "merchant_annotated": false,
+        "date_annotated": false
+      },
+      "prediction": {
+        "claim_id": "cord-v2-dev-003",
+        "prompt_version": "extract-v0.1",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "merchant_raw": null,
+        "merchant": null,
+        "date_raw": null,
+        "date": null,
+        "currency_raw": "IDR",
+        "currency": "IDR",
+        "subtotal_raw": "28,000",
+        "subtotal": "28000",
+        "tax_raw": "0",
+        "tax": "0",
+        "service_charge_raw": null,
+        "service_charge": null,
+        "discount_raw": null,
+        "discount": null,
+        "total_raw": "28,000",
+        "total": "28000",
+        "line_items": [
+          {
+            "name": "M-Caramel Black Tea",
+            "quantity_raw": "1X",
+            "quantity": "1",
+            "unit_price_raw": "@28,000",
+            "unit_price": "28000",
+            "line_total_raw": "28,000",
+            "line_total": "28000"
+          }
+        ],
+        "evidence": {
+          "merchant_text": null,
+          "date_text": null,
+          "subtotal_text": "Subtotal:            28,000",
+          "tax_text": "PB1:                      0",
+          "total_text": "Total:               28,000"
+        },
+        "confidence": "medium",
+        "prompt_tokens": 1519,
+        "completion_tokens": 562,
+        "cost_usd": 0.0003363,
+        "cost_source": "provider_bill",
+        "latency_ms": 4232,
+        "retries": 0
+      },
+      "error": null,
+      "latency_ms": 4232,
+      "cost_usd": 0.0003363,
+      "cost_source": "provider_bill",
+      "prompt_tokens": 1519,
+      "completion_tokens": 562
+    },
+    {
+      "sample_id": "cord-v2-dev-004",
+      "index": 4,
+      "split": "dev",
+      "gold": {
+        "sample_id": "cord-v2-dev-004",
+        "total_raw": "41,000",
+        "total": "41000",
+        "subtotal_raw": "41,000",
+        "subtotal": "41000",
+        "tax_raw": null,
+        "tax": null,
+        "currency": "IDR",
+        "line_items": [
+          {
+            "name": "BBQ Chicken",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "41,000",
+            "line_total": "41000"
+          }
+        ],
+        "merchant_annotated": false,
+        "date_annotated": false
+      },
+      "prediction": {
+        "claim_id": "cord-v2-dev-004",
+        "prompt_version": "extract-v0.1",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "merchant_raw": null,
+        "merchant": null,
+        "date_raw": null,
+        "date": null,
+        "currency_raw": "IDR",
+        "currency": "IDR",
+        "subtotal_raw": null,
+        "subtotal": null,
+        "tax_raw": null,
+        "tax": null,
+        "service_charge_raw": null,
+        "service_charge": null,
+        "discount_raw": null,
+        "discount": null,
+        "total_raw": "41,000",
+        "total": "41000",
+        "line_items": [
+          {
+            "name": "BBQ Chicken",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "41,000",
+            "line_total": "41000"
+          },
+          {
+            "name": "- Sedang",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "0",
+            "line_total": "0"
+          }
+        ],
+        "evidence": {
+          "merchant_text": null,
+          "date_text": null,
+          "subtotal_text": null,
+          "tax_text": null,
+          "total_text": "Total........ 41,000"
+        },
+        "confidence": "medium",
+        "prompt_tokens": 937,
+        "completion_tokens": 375,
+        "cost_usd": 0.00014507,
+        "cost_source": "provider_bill",
+        "latency_ms": 3564,
+        "retries": 0
+      },
+      "error": null,
+      "latency_ms": 3564,
+      "cost_usd": 0.00014507,
+      "cost_source": "provider_bill",
+      "prompt_tokens": 937,
+      "completion_tokens": 375
+    },
+    {
+      "sample_id": "cord-v2-dev-005",
+      "index": 5,
+      "split": "dev",
+      "gold": {
+        "sample_id": "cord-v2-dev-005",
+        "total_raw": "8,000",
+        "total": "8000",
+        "subtotal_raw": "7,273",
+        "subtotal": "7273",
+        "tax_raw": "727",
+        "tax": "727",
+        "currency": "IDR",
+        "line_items": [
+          {
+            "name": "LE MINERAL",
+            "quantity_raw": "1.00",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "8,000",
+            "line_total": "8000"
+          }
+        ],
+        "merchant_annotated": false,
+        "date_annotated": false
+      },
+      "prediction": {
+        "claim_id": "cord-v2-dev-005",
+        "prompt_version": "extract-v0.1",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "merchant_raw": null,
+        "merchant": null,
+        "date_raw": null,
+        "date": null,
+        "currency_raw": "IDR",
+        "currency": "IDR",
+        "subtotal_raw": "7,273",
+        "subtotal": "7273",
+        "tax_raw": "727",
+        "tax": "727",
+        "service_charge_raw": null,
+        "service_charge": null,
+        "discount_raw": null,
+        "discount": null,
+        "total_raw": "8,000",
+        "total": "8000",
+        "line_items": [
+          {
+            "name": "LC MINERAL",
+            "quantity_raw": "1.00",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "8,000",
+            "line_total": "8000"
+          }
+        ],
+        "evidence": {
+          "merchant_text": null,
+          "date_text": null,
+          "subtotal_text": "NETT AMT 7,273",
+          "tax_text": "TAX AMT 727",
+          "total_text": "TOTAL 8,000"
+        },
+        "confidence": "medium",
+        "prompt_tokens": 1413,
+        "completion_tokens": 391,
+        "cost_usd": 6.582e-05,
+        "cost_source": "provider_bill",
+        "latency_ms": 4241,
+        "retries": 0
+      },
+      "error": null,
+      "latency_ms": 4241,
+      "cost_usd": 6.582e-05,
+      "cost_source": "provider_bill",
+      "prompt_tokens": 1413,
+      "completion_tokens": 391
+    },
+    {
+      "sample_id": "cord-v2-dev-006",
+      "index": 6,
+      "split": "dev",
+      "gold": {
+        "sample_id": "cord-v2-dev-006",
+        "total_raw": "123,000",
+        "total": "123000",
+        "subtotal_raw": null,
+        "subtotal": null,
+        "tax_raw": null,
+        "tax": null,
+        "currency": "IDR",
+        "line_items": [
+          {
+            "name": "POTATO SAUSAGE BREAD",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "19,000",
+            "line_total": "19000"
+          },
+          {
+            "name": "OREO GREEN TEA SPREAD",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "52,000",
+            "line_total": "52000"
+          },
+          {
+            "name": "WHITE CHOCO BANANA SPREAD",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "52,000",
+            "line_total": "52000"
+          }
+        ],
+        "merchant_annotated": false,
+        "date_annotated": false
+      },
+      "prediction": {
+        "claim_id": "cord-v2-dev-006",
+        "prompt_version": "extract-v0.1",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "merchant_raw": null,
+        "merchant": null,
+        "date_raw": null,
+        "date": null,
+        "currency_raw": "IDR",
+        "currency": "IDR",
+        "subtotal_raw": null,
+        "subtotal": null,
+        "tax_raw": null,
+        "tax": null,
+        "service_charge_raw": null,
+        "service_charge": null,
+        "discount_raw": null,
+        "discount": null,
+        "total_raw": "123,000",
+        "total": "123000",
+        "line_items": [
+          {
+            "name": "POTATO SAUSAGE BREAD",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "19,000",
+            "line_total": "19000"
+          },
+          {
+            "name": "OREO GREEN TEA SPREAD",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "32,000",
+            "line_total": "32000"
+          },
+          {
+            "name": "WHITE CHOCO BANANA SPREAD",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "32,000",
+            "line_total": "32000"
+          }
+        ],
+        "evidence": {
+          "merchant_text": null,
+          "date_text": null,
+          "subtotal_text": null,
+          "tax_text": null,
+          "total_text": "TOTAL 123,000"
+        },
+        "confidence": "medium",
+        "prompt_tokens": 1351,
+        "completion_tokens": 170,
+        "cost_usd": 6.38e-05,
+        "cost_source": "provider_bill",
+        "latency_ms": 2821,
+        "retries": 0
+      },
+      "error": null,
+      "latency_ms": 2821,
+      "cost_usd": 6.38e-05,
+      "cost_source": "provider_bill",
+      "prompt_tokens": 1351,
+      "completion_tokens": 170
+    },
+    {
+      "sample_id": "cord-v2-dev-007",
+      "index": 7,
+      "split": "dev",
+      "gold": {
+        "sample_id": "cord-v2-dev-007",
+        "total_raw": "59,500",
+        "total": "59500",
+        "subtotal_raw": "63,636",
+        "subtotal": "63636",
+        "tax_raw": "5,409",
+        "tax": "5409",
+        "currency": "IDR",
+        "line_items": [
+          {
+            "name": "Choco Devil",
+            "quantity_raw": "4",
+            "quantity": "4",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "63,636",
+            "line_total": "63636"
+          }
+        ],
+        "merchant_annotated": false,
+        "date_annotated": false
+      },
+      "prediction": {
+        "claim_id": "cord-v2-dev-007",
+        "prompt_version": "extract-v0.1",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "merchant_raw": "D'Crepes",
+        "merchant": "d crepes",
+        "date_raw": null,
+        "date": null,
+        "currency_raw": "IDR",
+        "currency": "IDR",
+        "subtotal_raw": "63,636",
+        "subtotal": "63636",
+        "tax_raw": "5,409",
+        "tax": "5409",
+        "service_charge_raw": null,
+        "service_charge": null,
+        "discount_raw": "-9,545",
+        "discount": "-9545",
+        "total_raw": "59,500",
+        "total": "59500",
+        "line_items": [
+          {
+            "name": "Choco Devil",
+            "quantity_raw": "4",
+            "quantity": "4",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "63,636",
+            "line_total": "63636"
+          }
+        ],
+        "evidence": {
+          "merchant_text": "D'Crepes",
+          "date_text": null,
+          "subtotal_text": "SubTotal: 63,636",
+          "tax_text": "PB1: 5,409",
+          "total_text": "Total: 59,500"
+        },
+        "confidence": "medium",
+        "prompt_tokens": 984,
+        "completion_tokens": 602,
+        "cost_usd": 7.834e-05,
+        "cost_source": "provider_bill",
+        "latency_ms": 4808,
+        "retries": 0
+      },
+      "error": null,
+      "latency_ms": 4808,
+      "cost_usd": 7.834e-05,
+      "cost_source": "provider_bill",
+      "prompt_tokens": 984,
+      "completion_tokens": 602
+    },
+    {
+      "sample_id": "cord-v2-dev-008",
+      "index": 8,
+      "split": "dev",
+      "gold": {
+        "sample_id": "cord-v2-dev-008",
+        "total_raw": "11,700",
+        "total": "11700",
+        "subtotal_raw": "11,700",
+        "subtotal": "11700",
+        "tax_raw": null,
+        "tax": null,
+        "currency": "IDR",
+        "line_items": [
+          {
+            "name": "TALAM UNGU",
+            "quantity_raw": "3X",
+            "quantity": "3",
+            "unit_price_raw": "@6500",
+            "unit_price": "6500",
+            "line_total_raw": "19,500",
+            "line_total": "19500"
+          },
+          {
+            "name": "MIKA KECIL",
+            "quantity_raw": "1X",
+            "quantity": "1",
+            "unit_price_raw": "@0",
+            "unit_price": "0",
+            "line_total_raw": "0",
+            "line_total": "0"
+          }
+        ],
+        "merchant_annotated": false,
+        "date_annotated": false
+      },
+      "prediction": {
+        "claim_id": "cord-v2-dev-008",
+        "prompt_version": "extract-v0.1",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "merchant_raw": null,
+        "merchant": null,
+        "date_raw": null,
+        "date": null,
+        "currency_raw": "IDR",
+        "currency": "IDR",
+        "subtotal_raw": "11,700",
+        "subtotal": "11700",
+        "tax_raw": null,
+        "tax": null,
+        "service_charge_raw": null,
+        "service_charge": null,
+        "discount_raw": "-7,800",
+        "discount": "-7800",
+        "total_raw": "11,700",
+        "total": "11700",
+        "line_items": [
+          {
+            "name": "TALAM UNGU",
+            "quantity_raw": "3",
+            "quantity": "3",
+            "unit_price_raw": "6500",
+            "unit_price": "6500",
+            "line_total_raw": "19,500",
+            "line_total": "19500"
+          },
+          {
+            "name": "DISC ITEM -40.000% AMOUNT",
+            "quantity_raw": null,
+            "quantity": null,
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "-7,800",
+            "line_total": "-7800"
+          },
+          {
+            "name": "MIKA KECIL",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": "0",
+            "unit_price": "0",
+            "line_total_raw": "0",
+            "line_total": "0"
+          }
+        ],
+        "evidence": {
+          "merchant_text": null,
+          "date_text": null,
+          "subtotal_text": "SUBTOTAL 11,700",
+          "tax_text": null,
+          "total_text": "TOTAL 11,700"
+        },
+        "confidence": "medium",
+        "prompt_tokens": 984,
+        "completion_tokens": 433,
+        "cost_usd": 0.00020744,
+        "cost_source": "provider_bill",
+        "latency_ms": 3451,
+        "retries": 0
+      },
+      "error": null,
+      "latency_ms": 3451,
+      "cost_usd": 0.00020744,
+      "cost_source": "provider_bill",
+      "prompt_tokens": 984,
+      "completion_tokens": 433
+    },
+    {
+      "sample_id": "cord-v2-dev-009",
+      "index": 9,
+      "split": "dev",
+      "gold": {
+        "sample_id": "cord-v2-dev-009",
+        "total_raw": "20,000",
+        "total": "20000",
+        "subtotal_raw": null,
+        "subtotal": null,
+        "tax_raw": null,
+        "tax": null,
+        "currency": "IDR",
+        "line_items": [
+          {
+            "name": "Tahu Ikan Oma Giok",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "20,000",
+            "line_total": "20000"
+          }
+        ],
+        "merchant_annotated": false,
+        "date_annotated": false
+      },
+      "prediction": {
+        "claim_id": "cord-v2-dev-009",
+        "prompt_version": "extract-v0.1",
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "merchant_raw": null,
+        "merchant": null,
+        "date_raw": null,
+        "date": null,
+        "currency_raw": "IDR",
+        "currency": "IDR",
+        "subtotal_raw": null,
+        "subtotal": null,
+        "tax_raw": null,
+        "tax": null,
+        "service_charge_raw": null,
+        "service_charge": null,
+        "discount_raw": null,
+        "discount": null,
+        "total_raw": "20.000",
+        "total": "20000",
+        "line_items": [
+          {
+            "name": "Tahu Ikan Oma Giok",
+            "quantity_raw": "1",
+            "quantity": "1",
+            "unit_price_raw": null,
+            "unit_price": null,
+            "line_total_raw": "20.000",
+            "line_total": "20000"
+          }
+        ],
+        "evidence": {
+          "merchant_text": null,
+          "date_text": null,
+          "subtotal_text": null,
+          "tax_text": null,
+          "total_text": "TOTAL 20.000"
+        },
+        "confidence": "medium",
+        "prompt_tokens": 1635,
+        "completion_tokens": 308,
+        "cost_usd": 0.0003175,
+        "cost_source": "provider_bill",
+        "latency_ms": 4427,
+        "retries": 0
+      },
+      "error": null,
+      "latency_ms": 4427,
+      "cost_usd": 0.0003175,
+      "cost_source": "provider_bill",
+      "prompt_tokens": 1635,
+      "completion_tokens": 308
+    }
+  ]
+}

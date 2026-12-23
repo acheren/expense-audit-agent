@@ -13,6 +13,7 @@
 ## 已决定
 
 - 2026-12-03 PT：模型接口走 OpenAI 兼容三项配置 `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL`；用户选定 `LLM_MODEL=deepseek-flash`、`LLM_BASE_URL=https://api.deepseek.com`；密钥由用户自己在本地 `.env` 填写，不进聊天、不进仓库；MVP 总预算上限 10 美元，超了停下问用户；数据全部虚构；不依赖 ai-service-gateway；ERP Docker 是否做推迟到第 5 周，备选是 mock 接口；README 与界面均中英双语。
+- 2026-12-22 PT：因直连 `api.deepseek.com` 在本机 TUN 网络环境出现 TLS 握手断开，本地 `.env` 与 `.env.example` 默认配置切换为 OpenRouter 兼容端点 `LLM_BASE_URL=https://openrouter.ai/api/v1` 与 `LLM_MODEL=deepseek/deepseek-v4.1-flash-1214`（代码仍保持纯 OpenAI 兼容解耦，仅读三个环境变量，不绑定 OpenRouter SDK）；`anthropic/claude-fable-5.2` 仅保留到最终评测使用，不在日常开发/调参中调用；第 2 周花费硬上限 2.00 美元、累计达 1.50 美元立即停跑汇报。
 
 ## 里程碑与验收
 
@@ -79,3 +80,17 @@
 - 没做完 / 卡住：无阻塞；因本机未安装 Docker/Node 且第 1 周禁止下载数据或启动第三方栈，`docker compose up --build` 与 CORD v2 下载/封存命令均标「未验证」；待确认项：是否批准第 2 周下载 CORD v2、`policy-v0.1` 阈值与固定评测汇率是否需调整、官方 `test` 首次评测安排在第 4 周还是第 7 周、第 2–3 周是否仍保留零依赖前端或改用 TypeScript/FastAPI。
 - 决定及理由：第 1 周后端与空复核页采用 Python 3.9+ 标准库零依赖实现，否决了直接引入 FastAPI + Node/TypeScript 前端（因本机缺 Node/Docker 且第 1 周不拉第三方包，标准库可在本地直接验证 `/health`、i18n 切换与客户端空壳）；虚构制度放 `policy/`、切分清单放 `eval/splits/`，否决了放入 `data/`（因 `.gitignore` 已忽略 `data/` 以防 CORD 大文件误入库）；附录 A 采用固定虚构评测汇率（`1 SGD = 12,000 IDR`），否决了模拟实时汇率接口以保证评测确定性且不假装真实汇率源。
 - 下一步 / 建议谁接：待用户验收第 1 周并书面批准下载 CORD v2、在本地 `.env` 填入 `LLM_API_KEY` 后，由 Antigravity 或其他编码 agent 接手第 2 周（下载并封存 `test` / `policy-heldout`、实现抽取管道与 `dev` 指标）。
+
+
+### 2026-12-09 22:06 PT · Antigravity
+- 做了：核验项目独立 Python 3.12.13 `.venv`（未改动系统 Python 3.9.6）；升级 `src/expense_audit_agent/obs/budget.py`（增加第 2 周 1.50 美元软停、脱敏函数与公开标价估算）与 `src/expense_audit_agent/llm/client.py`（接通标准库 HTTP 真实调用、超时、有限重试、请求/响应脱敏与预算记账），新增纯标准库合成小票探针 `src/expense_audit_agent/llm/probe.py`；18 项单元测试全部通过；执行第 0 步探针并记入 `.local/llm-usage.json`（累计费用 0.00 美元）。
+- 没做完 / 卡住：卡在第 0 步能力探针——请求 `api.deepseek.com:443` 在 TLS 握手阶段断开（Python 报 `SSL: UNEXPECTED_EOF_WHILE_READING`，`curl -v` 显示解析至 TUN fake-IP `198.18.0.107:443` 且在 ClientHello 后报 `SSL_ERROR_SYSCALL`），同环境访问 `huggingface.co` 返回 HTTP 200；尚未到达 DeepSeek 服务端故未能验证 `deepseek-flash` 图片支持；按第 0 步硬规则已立即停下，未下载 CORD v2、未安装第三方包、未执行 git commit。
+- 决定及理由：严格遵守第 0 步“报错即停、不自选备选”及不绕过代理/网络边界的规则，未尝试修改 DNS/代理或跳过探针直接下载数据；客户端保持纯标准库 `urllib.request` 实现，否决引入额外 HTTP SDK 以最小化第三方依赖。
+- 下一步 / 建议谁接：待用户排查本机代理/TUN 对 `api.deepseek.com` 的分流规则（如设为直连或更换节点）或从汇报的备选方案中指定路径后，由 Antigravity 重跑第 0 步探针再继续第 2 周交付。
+
+
+### 2026-12-22 23:33 PT · Antigravity
+- 做了：完成第 2 周全部交付——更新 `.env.example`、`PLAN.md`、`docs/llm-and-budget.md` 默认配置为 OpenRouter + `deepseek/deepseek-v4.1-flash-1214`（注明 `anthropic/claude-fable-5.2` 仅保留到最终评测，客户端保持纯 OpenAI 兼容解耦）；通过 Step 0 视觉探针（合成小票 JSON 100% 准确，单次 `$0.0001062`）；纯标准库直下 CORD v2 全部 8 个官方文件（约 2.31 GB，未执行任何数据集加载脚本）并校验 SHA-256，封存官方 `test`（`data/cord-v2/sealed/test/`，`0444`）与 35 条 `policy-heldout` 清单（`eval/splits/split-manifest.json`），补完 `docs/cord-v2-data-card.md`；实现抽取流水线 `src/expense_audit_agent/extract/`、规范化/匹配函数、可重复 `dev` 评测 `src/expense_audit_agent/eval/dev_eval.py` 与支持原图预览的双语复核页；跑通 10 张冒烟（`dev-smoke-v0.1`）与完整 100 张 `dev` 基线（`dev-v0.1` 及修复空内容/截断重试后的 `dev-v0.2`：`json_valid=100%`、`total EM=100%`、`subtotal EM=97.01%`、`tax EM=97.87%`、`line_items F1=79.96%`），累计花费仅 `$0.019604`（远低于 `$1.50` 停跑线）；`pytest` 43/43 全部通过并在本地 `main` 提交。
+- 没做完 / 卡住：无阻塞；官方 `test` 与 `policy-heldout` 全程未触碰；Docker 与 ERP 仍按计划留至第 5 周。
+- 决定及理由：在 `.venv` 中仅新增 `pyarrow==27.0.0`（读 Parquet，标准库无实现）、`pillow==13.0.0`（内存缩放压缩最大达 11.98 MB 的 PNG 小票，标准库无图像编解码）与 `pytest==9.2.0`（用户指定测试框架），否决引入 `datasets` 加载器与厂商专用 SDK 以遵守红线；在 `dev-v0.1` 发现 6 条空 `content`/截断失败后仅对客户端补充空响应重试及 `max_tokens=2048` 产出 `dev-v0.2`（保留两版结果对照）；`.gitignore` 中 `data/` 改为根锚定 `/data/` 以避免误忽略 `src/expense_audit_agent/data/` 同时确保 `/data/` 仍 100% 忽略。
+- 下一步 / 建议谁接：进入第 3 周（制度检查引擎、确定性工具、65 条 `policy-dev` 合成合规标注、审计日志与双语人工确认界面），由 Antigravity 或其他编码 agent 接手。
