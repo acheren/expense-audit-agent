@@ -19,7 +19,9 @@ from .budget import (
     UsageEntry,
     estimate_cost_usd,
     extract_safe_host,
+    format_usage_summary,
     redact_secrets,
+    summarize_usage,
 )
 
 __all__ = [
@@ -39,5 +41,7 @@ __all__ = [
     "UsageEntry",
     "estimate_cost_usd",
     "extract_safe_host",
+    "format_usage_summary",
     "redact_secrets",
+    "summarize_usage",
 ]

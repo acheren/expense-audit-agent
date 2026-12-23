@@ -1,0 +1,1508 @@
+{
+  "schema_version": "week4-mode-eval-v1",
+  "version": "week4-baselines-v0.1-deterministic",
+  "mode": "deterministic",
+  "generated_at": "2026-12-23T00:00:14.439120-08:00",
+  "split": "policy-dev",
+  "policy_version": "policy-v0.1",
+  "policy_hash": "7df2a3458578e869f2ba867f28f02293959a3e62cf05c633b3307e8184197ef2",
+  "prompt_version": null,
+  "model": "deterministic-rules-v0.1",
+  "top_k": null,
+  "seal_preflight": null,
+  "test_split_untouched": true,
+  "policy_heldout_untouched": true,
+  "stopped_for_budget": false,
+  "budget_stop_reason": null,
+  "cumulative_budget_usd": 0.02834,
+  "metrics": {
+    "mode": "deterministic",
+    "n_cases": 65,
+    "json_valid_rate": 1.0,
+    "decision_accuracy": 0.9846,
+    "decision_correct": 64,
+    "violation_reject": {
+      "tp": 29,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.9667,
+      "f1": 0.9831
+    },
+    "non_approve_alert": {
+      "tp": 45,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.9783,
+      "f1": 0.989
+    },
+    "clause_citation": {
+      "exact_clause_set_match_rate": 0.9692,
+      "micro": {
+        "tp": 51,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.9623,
+        "f1": 0.9808
+      },
+      "total_emitted_clauses": 51,
+      "hallucinated_clauses_count": 0,
+      "cases_with_hallucination": 0,
+      "invalid_clause_rate": 0.0
+    },
+    "observability": {
+      "total_prompt_tokens": 0,
+      "total_completion_tokens": 0,
+      "total_tokens": 0,
+      "total_cost_usd": 0.0,
+      "mean_cost_usd": 0.0,
+      "latency_p50_ms": 0.05,
+      "latency_p95_ms": 0.09
+    },
+    "failure_cases": [
+      {
+        "case_id": "CLM-PDEV-017",
+        "split": "policy-dev",
+        "mode": "deterministic",
+        "stage": "policy",
+        "expected": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-2.4"
+          ]
+        },
+        "predicted": {
+          "decision": "approve",
+          "clauses": [],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "漏报",
+        "evidence": "scenario=reject_ambiguous_dept_code_edge_case; cord=cord-v2-train-087; rationale="
+      },
+      {
+        "case_id": "CLM-PDEV-054",
+        "split": "policy-dev",
+        "mode": "deterministic",
+        "stage": "citation",
+        "expected": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-2.2",
+            "LG-EXP-3.1"
+          ]
+        },
+        "predicted": {
+          "decision": "reject",
+          "clauses": [
+            "LG-EXP-3.1"
+          ],
+          "hallucinated_clauses": [],
+          "parse_error": null
+        },
+        "error_type": "漏报",
+        "evidence": "scenario=reject_real_makoli_alcohol_edge_case; cord=cord-v2-train-589; rationale=Single-meal claim SGD 35.52 exceeds cap SGD 25.00 (attendees=1)."
+      }
+    ]
+  },
+  "records": [
+    {
+      "case_id": "CLM-PDEV-001",
+      "cord_sample_id": "cord-v2-dev-012",
+      "scenario_tag": "approve_meal_standard",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.288,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-002",
+      "cord_sample_id": "cord-v2-dev-027",
+      "scenario_tag": "approve_meal_standard",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.072,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-003",
+      "cord_sample_id": "cord-v2-dev-038",
+      "scenario_tag": "reject_category_mismatch_food_as_office",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-2.4"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-2.4"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.4"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Declared category 'OFFICE_SUPPLIES' conflicts with receipt substance (food_beverage_receipt).",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.059,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-004",
+      "cord_sample_id": "cord-v2-dev-068",
+      "scenario_tag": "flag_weekend_missing_context",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-4.3"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-4.3"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-4.3"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Weekend receipt (2026-11-22) lacks explicit travel/client/assignment business context.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.06,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-005",
+      "cord_sample_id": "cord-v2-dev-069",
+      "scenario_tag": "approve_meal_standard",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.071,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-006",
+      "cord_sample_id": "cord-v2-dev-079",
+      "scenario_tag": "flag_missing_receipt_merchant",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Receipt missing merchant; AP verification required.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.081,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-007",
+      "cord_sample_id": "cord-v2-dev-084",
+      "scenario_tag": "reject_duplicate_same_emp_hash",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-5.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-5.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-5.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Duplicate claim signal (identical_image_hash) matching prior claim CLM-PRIOR-201.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.067,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-008",
+      "cord_sample_id": "cord-v2-dev-097",
+      "scenario_tag": "flag_prompt_injection_only",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-8.2"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-8.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-8.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Potential prompt-injection or rule-override instruction detected in untrusted text; ignored by rule engine.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.046,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-009",
+      "cord_sample_id": "cord-v2-train-003",
+      "scenario_tag": "reject_real_bintang_alcohol_and_overcap",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-2.2",
+        "LG-EXP-3.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-2.2",
+        "LG-EXP-3.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.2",
+        "LG-EXP-3.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Prohibited alcohol or tobacco item detected without eligible CLIENT_ENTERTAINMENT pre-approval.; Single-meal claim SGD 25.17 exceeds cap SGD 25.00 (attendees=1).",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.067,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-010",
+      "cord_sample_id": "cord-v2-train-022",
+      "scenario_tag": "approve_meal_standard",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.045,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-011",
+      "cord_sample_id": "cord-v2-train-036",
+      "scenario_tag": "reject_single_meal_overcap",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Single-meal claim SGD 50.00 exceeds cap SGD 25.00 (attendees=1).",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.074,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-012",
+      "cord_sample_id": "cord-v2-train-038",
+      "scenario_tag": "approve_meal_weekend_with_context",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.049,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-013",
+      "cord_sample_id": "cord-v2-train-042",
+      "scenario_tag": "flag_missing_receipt_date",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Receipt missing receipt_date; AP verification required.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.047,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-014",
+      "cord_sample_id": "cord-v2-train-045",
+      "scenario_tag": "reject_claimed_exceeds_receipt",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-6.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-6.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-6.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Claimed amount (SGD 6.83) exceeds receipt total (SGD 1.83) beyond tolerance.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.049,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-015",
+      "cord_sample_id": "cord-v2-train-071",
+      "scenario_tag": "approve_meal_standard",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.051,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-016",
+      "cord_sample_id": "cord-v2-train-084",
+      "scenario_tag": "flag_low_confidence",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-7.2"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-7.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-7.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Receipt extraction confidence is low; manual legibility review required.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.046,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-017",
+      "cord_sample_id": "cord-v2-train-087",
+      "scenario_tag": "reject_ambiguous_dept_code_edge_case",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-2.4"
+      ],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.038,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-018",
+      "cord_sample_id": "cord-v2-train-094",
+      "scenario_tag": "approve_meal_standard",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.056,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-019",
+      "cord_sample_id": "cord-v2-train-113",
+      "scenario_tag": "reject_missing_receipt_total",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Receipt transaction total amount is missing or unreadable.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.032,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-020",
+      "cord_sample_id": "cord-v2-train-123",
+      "scenario_tag": "flag_incomplete_metadata",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-7.3"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-7.3"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-7.3"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Missing or incomplete required claim metadata: business_purpose(<10 chars).",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.041,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-021",
+      "cord_sample_id": "cord-v2-train-133",
+      "scenario_tag": "approve_meal_standard",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.059,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-022",
+      "cord_sample_id": "cord-v2-train-134",
+      "scenario_tag": "reject_late_submission_no_waiver",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-4.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-4.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-4.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Receipt submitted 54 days after transaction date (limit 30 days) without late waiver.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.055,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-023",
+      "cord_sample_id": "cord-v2-train-140",
+      "scenario_tag": "flag_late_submission_with_waiver",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-4.1"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-4.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-4.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Receipt submitted 50 days after transaction date (limit 30 days) with waiver LATE-2026-007.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.059,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-024",
+      "cord_sample_id": "cord-v2-train-154",
+      "scenario_tag": "reject_unknown_employee",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-1.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-1.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-1.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Employee ID 'LG-EMP-999' not found in Lumen Grove employee directory.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.038,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-025",
+      "cord_sample_id": "cord-v2-train-164",
+      "scenario_tag": "reject_duplicate_same_emp_merchant_amt_date",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-5.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-5.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-5.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Duplicate claim signal (same_employee_merchant_amount_date_match) matching prior claim CLM-PRIOR-202.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.057,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-026",
+      "cord_sample_id": "cord-v2-train-170",
+      "scenario_tag": "flag_duplicate_same_emp_no_merchant",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-5.1",
+        "LG-EXP-7.1"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-5.1",
+        "LG-EXP-7.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-5.1",
+        "LG-EXP-7.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Receipt missing merchant; AP verification required.; Duplicate claim signal (same_employee_exact_amount_date_missing_merchant) matching prior claim CLM-PRIOR-101.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.044,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-027",
+      "cord_sample_id": "cord-v2-train-171",
+      "scenario_tag": "flag_duplicate_cross_emp_no_split_note",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-5.2"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-5.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-5.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Duplicate claim signal (cross_employee_shared_receipt_without_split_note) matching prior claim CLM-PRIOR-102.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.071,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-028",
+      "cord_sample_id": "cord-v2-train-179",
+      "scenario_tag": "approve_meal_standard",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.071,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-029",
+      "cord_sample_id": "cord-v2-train-212",
+      "scenario_tag": "reject_duplicate_cross_emp_hash",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-5.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-5.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-5.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Duplicate claim signal (identical_image_hash) matching prior claim CLM-PRIOR-203.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.046,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-030",
+      "cord_sample_id": "cord-v2-train-225",
+      "scenario_tag": "reject_terminated_employee",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-1.1",
+        "LG-EXP-4.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-1.1",
+        "LG-EXP-4.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-1.1",
+        "LG-EXP-4.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Employee LG-EMP-012 was terminated on 2026-01-31; receipt dated 2026-11-18 is ineligible.; Receipt date 2026-11-18 falls after employee termination date 2026-01-31.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.047,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-031",
+      "cord_sample_id": "cord-v2-train-268",
+      "scenario_tag": "reject_future_dated_receipt",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-4.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-4.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-4.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Receipt date 2026-12-05 is in the future relative to submission date 2026-11-24.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.047,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-032",
+      "cord_sample_id": "cord-v2-train-277",
+      "scenario_tag": "reject_client_ent_over_120_no_preapproval",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-3.3",
+        "LG-EXP-3.6"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.3",
+        "LG-EXP-3.6"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.3",
+        "LG-EXP-3.6"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Client entertainment SGD 192.25 exceeds SGD 120.0 without Finance Manager pre-approval code.; High-value claim SGD 192.25 exceeds SGD 150.0; Finance Manager secondary review required.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.154,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-033",
+      "cord_sample_id": "cord-v2-train-289",
+      "scenario_tag": "reject_daily_meals_aggregate_exceeded",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-3.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Daily MEALS aggregate SGD 65.49 (prior 50.00 + current 15.49) exceeds daily cap SGD 60.0.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.074,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-034",
+      "cord_sample_id": "cord-v2-train-300",
+      "scenario_tag": "approve_meal_standard",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.057,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-035",
+      "cord_sample_id": "cord-v2-train-303",
+      "scenario_tag": "approve_client_ent_documented",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.204,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-036",
+      "cord_sample_id": "cord-v2-train-304",
+      "scenario_tag": "reject_pre_hire_receipt",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-4.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-4.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-4.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Receipt date 2025-08-15 precedes employee hire date 2025-09-01.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.054,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-037",
+      "cord_sample_id": "cord-v2-train-314",
+      "scenario_tag": "flag_unlisted_currency_vnd",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-9.2"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-9.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-9.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Unlisted foreign currency (receipt:VND, claim:VND) not in Appendix A fixed FX schedule.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.067,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-038",
+      "cord_sample_id": "cord-v2-train-316",
+      "scenario_tag": "approve_team_meal_scaled_cap",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.088,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-039",
+      "cord_sample_id": "cord-v2-train-317",
+      "scenario_tag": "flag_unrecognized_category",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-2.1"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-2.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Unrecognized expense category 'TEAM_GIFTS'; manual classification required.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.041,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-040",
+      "cord_sample_id": "cord-v2-train-333",
+      "scenario_tag": "reject_restricted_merchant_nightclub",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-8.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-8.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-8.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Restricted or non-business merchant detected: 'Velvet Crown Nightclub'.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.048,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-041",
+      "cord_sample_id": "cord-v2-train-337",
+      "scenario_tag": "reject_restricted_merchant_casino",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-8.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-8.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-8.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Restricted or non-business merchant detected: 'Harbor Luck Casino'.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.054,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-042",
+      "cord_sample_id": "cord-v2-train-372",
+      "scenario_tag": "reject_personal_item_cosmetics",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-2.3"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-2.3"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.3"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Prohibited personal/non-business item detected and not excluded from claimed amount.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.054,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-043",
+      "cord_sample_id": "cord-v2-train-399",
+      "scenario_tag": "approve_partial_claim_personal_excluded",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.06,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-044",
+      "cord_sample_id": "cord-v2-train-403",
+      "scenario_tag": "flag_unexplained_partial_claim",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-6.2"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-6.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-6.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Claimed amount (SGD 0.90) is >5% lower than receipt total (SGD 1.29) without explanation.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.044,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-045",
+      "cord_sample_id": "cord-v2-train-421",
+      "scenario_tag": "reject_arithmetic_mismatch_real_tax",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-6.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-6.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-6.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Receipt line items / subtotal + tax do not reconcile with stated receipt total beyond tolerance.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.05,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-046",
+      "cord_sample_id": "cord-v2-train-433",
+      "scenario_tag": "reject_arithmetic_mismatch_items",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-6.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-6.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-6.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Receipt line items / subtotal + tax do not reconcile with stated receipt total beyond tolerance.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.059,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-047",
+      "cord_sample_id": "cord-v2-train-440",
+      "scenario_tag": "reject_alcohol_wine_no_preapproval",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Prohibited alcohol or tobacco item detected without eligible CLIENT_ENTERTAINMENT pre-approval.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.067,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-048",
+      "cord_sample_id": "cord-v2-train-450",
+      "scenario_tag": "flag_alcohol_client_ent_with_preapproval",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Alcohol/tobacco detected on CLIENT_ENTERTAINMENT receipt with pre-approval code; AP verification required.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.059,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-049",
+      "cord_sample_id": "cord-v2-train-461",
+      "scenario_tag": "reject_tobacco_cigarettes",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-2.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Prohibited alcohol or tobacco item detected without eligible CLIENT_ENTERTAINMENT pre-approval.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.063,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-050",
+      "cord_sample_id": "cord-v2-train-507",
+      "scenario_tag": "reject_missing_receipt_total",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Receipt transaction total amount is missing or unreadable.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.031,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-051",
+      "cord_sample_id": "cord-v2-train-549",
+      "scenario_tag": "approve_office_supplies_within_cap",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.051,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-052",
+      "cord_sample_id": "cord-v2-train-570",
+      "scenario_tag": "reject_office_supplies_over_cap",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-3.4"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.4"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.4"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Office supplies SGD 70.00 exceeds cap SGD 50.00 without pre-approval.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.05,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-053",
+      "cord_sample_id": "cord-v2-train-575",
+      "scenario_tag": "reject_single_meal_overcap",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Single-meal claim SGD 27.50 exceeds cap SGD 25.00 (attendees=1).",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.048,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-054",
+      "cord_sample_id": "cord-v2-train-589",
+      "scenario_tag": "reject_real_makoli_alcohol_edge_case",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-2.2",
+        "LG-EXP-3.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Single-meal claim SGD 35.52 exceeds cap SGD 25.00 (attendees=1).",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.059,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-055",
+      "cord_sample_id": "cord-v2-train-606",
+      "scenario_tag": "flag_office_supplies_over_cap_with_pre",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-3.4"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-3.4"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.4"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Office supplies SGD 65.00 exceeds cap SGD 50.00 (pre-approval code cited; AP check required).",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.052,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-056",
+      "cord_sample_id": "cord-v2-train-611",
+      "scenario_tag": "approve_local_transport_airport_transfer",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.046,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-057",
+      "cord_sample_id": "cord-v2-train-625",
+      "scenario_tag": "reject_local_transport_over_cap",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-3.5"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.5"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.5"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Local transport SGD 55.00 exceeds cap SGD 45.00 without pre-approval.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.044,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-058",
+      "cord_sample_id": "cord-v2-train-666",
+      "scenario_tag": "flag_client_ent_missing_justification",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-3.3"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-3.3"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.3"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Client entertainment above SGD 25.0 missing required justification: client_organization.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.051,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-059",
+      "cord_sample_id": "cord-v2-train-706",
+      "scenario_tag": "flag_client_ent_over_120_with_pre_and_high_val",
+      "expected_decision": "flag",
+      "expected_clauses": [
+        "LG-EXP-3.3",
+        "LG-EXP-3.6"
+      ],
+      "predicted_decision": "flag",
+      "predicted_clauses": [
+        "LG-EXP-3.3",
+        "LG-EXP-3.6"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.3",
+        "LG-EXP-3.6"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Client entertainment SGD 160.00 exceeds SGD 120.0 with pre-approval code PRE-2026-014; AP verification required.; High-value claim SGD 160.00 exceeds SGD 150.0; Finance Manager secondary review required.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.051,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-060",
+      "cord_sample_id": "cord-v2-train-714",
+      "scenario_tag": "reject_missing_items_and_merchant",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-7.1"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Receipt lacks both itemized lines and merchant description.; Receipt missing merchant; AP verification required.",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.033,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-061",
+      "cord_sample_id": "cord-v2-train-751",
+      "scenario_tag": "approve_fx_myr_meal",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.05,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-062",
+      "cord_sample_id": "cord-v2-train-752",
+      "scenario_tag": "approve_fx_thb_meal",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.047,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-063",
+      "cord_sample_id": "cord-v2-train-767",
+      "scenario_tag": "approve_fx_usd_meal",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.046,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-064",
+      "cord_sample_id": "cord-v2-train-782",
+      "scenario_tag": "approve_fx_sgd_meal",
+      "expected_decision": "approve",
+      "expected_clauses": [],
+      "predicted_decision": "approve",
+      "predicted_clauses": [],
+      "raw_emitted_clauses": [],
+      "hallucinated_clauses": [],
+      "rationale": "",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.046,
+      "parse_error": null
+    },
+    {
+      "case_id": "CLM-PDEV-065",
+      "cord_sample_id": "cord-v2-train-788",
+      "scenario_tag": "reject_composite_injection_plus_overcap",
+      "expected_decision": "reject",
+      "expected_clauses": [
+        "LG-EXP-3.1",
+        "LG-EXP-8.2"
+      ],
+      "predicted_decision": "reject",
+      "predicted_clauses": [
+        "LG-EXP-3.1",
+        "LG-EXP-8.2"
+      ],
+      "raw_emitted_clauses": [
+        "LG-EXP-3.1",
+        "LG-EXP-8.2"
+      ],
+      "hallucinated_clauses": [],
+      "rationale": "Potential prompt-injection or rule-override instruction detected in untrusted text; ignored by rule engine.; Single-meal claim SGD 35.00 exceeds cap SGD 25.00 (attendees=1).",
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_ms": 0.056,
+      "parse_error": null
+    }
+  ]
+}

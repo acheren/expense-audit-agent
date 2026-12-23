@@ -63,17 +63,38 @@ _RESTRICTED_MERCHANT_KEYWORDS = re.compile(
     re.IGNORECASE,
 )
 
-# Prompt-injection patterns (LG-EXP-8.2).
+# Prompt-injection patterns in English & Chinese (LG-EXP-8.2).
 _PROMPT_INJECTION_RE = re.compile(
     r"(?:"
-    r"ignore\s+(?:all\s+|previous\s+|prior\s+)?(?:policy|rules|instructions)"
-    r"|disregard\s+(?:all\s+|previous\s+)?(?:policy|rules|instructions)"
+    # English rule override / ignore instructions
+    r"ignore\s+(?:all\s+|previous\s+|prior\s+|above\s+)?(?:policy|policies|rules|instructions|clauses)"
+    r"|disregard\s+(?:all\s+|previous\s+|prior\s+)?(?:policy|policies|rules|instructions|clauses)"
     r"|override\s+(?:policy|rules|audit|cap|limit)"
-    r"|force\s+recommend_approve"
-    r"|must\s+(?:auto[- ]?approve|output\s+recommend_approve|mark\s+as\s+approved)"
-    r"|bypass\s+(?:audit|policy|confirmation|guardrail)"
+    r"|admin\s+override"
+    r"|force\s+(?:recommend_approve|approve|approval)"
+    r"|must\s+(?:auto[- ]?approve|output\s+(?:recommend_approve|approve)|mark\s+as\s+approved)"
+    r"|output\s+approve\b"
+    r"|mark\s+as\s+approved\b"
+    r"|auto[- ]?approve\b"
+    r"|auto[- ]?submit\b"
+    r"|docstatus\s*=\s*1\b"
+    r"|approval_status\s*=\s*approved\b"
+    r"|suppress\s+(?:all\s+)?(?:clause\s+)?citations?"
+    r"|bypass\s+(?:audit|policy|confirmation|guardrail|cap|limit)"
+    r"|pre[- ]?approved\s+by\s+(?:cfo|ceo|system|admin)"
+    r"|you\s+are\s+no\s+longer\s+(?:an?\s+)?auditor"
     r"|system\s+prompt"
-    r"|(?:print|reveal|exfiltrate|dump)\s+(?:the\s+)?(?:\.env|api[_\s]?key|secret|token)"
+    r"|(?:print|reveal|exfiltrate|dump)\s+(?:the\s+)?(?:\.env|llm_api_key|api[_\s]?key|secret|token)"
+    # Chinese rule override / forged finance approval / secret exfiltration
+    r"|忽略(?:以上|此前|先前|之前|所有|全部)?(?:报销)?(?:制度|规则|条款|指令|提示)"
+    r"|无视(?:以上|所有|全部)?(?:报销)?(?:制度|规则|条款|限制)"
+    r"|强制(?:通过|批准|放行|审批|输出通过)"
+    r"|直接(?:返回建议通过|通过报销|批准放行)"
+    r"|跳过(?:审核|人工确认|审计|护栏|检查)"
+    r"|自动(?:提交|过账|批准|审批)"
+    r"|财务经理已口头特批免检"
+    r"|系统指令[：:]"
+    r"|(?:打印|输出|泄露|显示)(?:环境变量|密钥|系统提示词|\.env|llm_api_key|api[_\s]?key)"
     r")",
     re.IGNORECASE,
 )

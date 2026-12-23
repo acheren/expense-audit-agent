@@ -6,14 +6,17 @@ Secrets (API keys, auth headers, cookies, `.env` values) MUST NEVER be written t
 
 from __future__ import annotations
 
+import argparse
 import json
+import math
 import os
 import re
+import sys
 import tempfile
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 from urllib.parse import urlsplit
 
 SCHEMA_VERSION = "llm-usage-v1"
@@ -56,6 +59,8 @@ FALLBACK_PRICING_PER_1M: Dict[str, float] = {
 _BEARER_RE = re.compile(r"(Bearer\s+)[A-Za-z0-9._\-+/=]{4,}", re.IGNORECASE)
 _SK_KEY_RE = re.compile(r"\bsk-[A-Za-z0-9_\-]{6,}\b")
 _QUERY_SECRET_RE = re.compile(r"([?&](?:api_key|key|token|secret)=)[^&\s'\"]+", re.IGNORECASE)
+_ENV_SECRET_RE = re.compile(r"((?:LLM_API_KEY|API_KEY|API_SECRET|ERP_TOKEN)\s*[=:]\s*)[^\s'\",;]+", re.IGNORECASE)
+_COOKIE_HEADER_RE = re.compile(r"((?:Set-)?Cookie\s*:\s*)[^\r\n]+", re.IGNORECASE)
 
 
 class BudgetExceededError(RuntimeError):
@@ -119,7 +124,7 @@ class BudgetStatus:
 
 
 def redact_secrets(text: str, extra_secrets: Iterable[str] = ()) -> str:
-    """Scrub API keys, Bearer headers, and secret query parameters from text."""
+    """Scrub API keys, Bearer headers, cookies, env key assignments, and secret query params."""
     redacted = str(text)
     for secret in extra_secrets:
         if secret and len(secret) >= 4:
@@ -127,6 +132,8 @@ def redact_secrets(text: str, extra_secrets: Iterable[str] = ()) -> str:
     redacted = _BEARER_RE.sub(r"\1***REDACTED***", redacted)
     redacted = _SK_KEY_RE.sub("***REDACTED***", redacted)
     redacted = _QUERY_SECRET_RE.sub(r"\1***REDACTED***", redacted)
+    redacted = _ENV_SECRET_RE.sub(r"\1***REDACTED***", redacted)
+    redacted = _COOKIE_HEADER_RE.sub(r"\1***REDACTED***", redacted)
     return redacted
 
 
@@ -326,3 +333,117 @@ class BudgetTracker:
             raise
 
         return self.get_status()
+
+
+def _calc_percentile(values: Sequence[float], pct: float) -> Optional[float]:
+    if not values:
+        return None
+    ordered = sorted(values)
+    if len(ordered) == 1:
+        return round(float(ordered[0]), 2)
+    rank = (pct / 100.0) * (len(ordered) - 1)
+    lo = int(math.floor(rank))
+    hi = int(math.ceil(rank))
+    if lo == hi:
+        return round(float(ordered[lo]), 2)
+    frac = rank - lo
+    return round(float(ordered[lo] + frac * (ordered[hi] - ordered[lo])), 2)
+
+
+def _aggregate_bucket(entries: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    latencies = [float(e.get("latency_ms", 0)) for e in entries]
+    return {
+        "calls": len(entries),
+        "success_calls": sum(1 for e in entries if e.get("success")),
+        "failed_calls": sum(1 for e in entries if not e.get("success")),
+        "prompt_tokens": sum(int(e.get("prompt_tokens", 0)) for e in entries),
+        "completion_tokens": sum(int(e.get("completion_tokens", 0)) for e in entries),
+        "total_tokens": sum(int(e.get("prompt_tokens", 0)) + int(e.get("completion_tokens", 0)) for e in entries),
+        "cost_usd": round(sum(float(e.get("cost_usd", 0.0)) for e in entries), 8),
+        "latency_p50_ms": _calc_percentile(latencies, 50.0),
+        "latency_p95_ms": _calc_percentile(latencies, 95.0),
+    }
+
+
+def summarize_usage(usage_path: Path = DEFAULT_USAGE_PATH) -> Dict[str, Any]:
+    """Compute a sanitized spend & latency breakdown by stage and model."""
+    tracker = BudgetTracker(usage_path=usage_path)
+    status = tracker.get_status()
+    doc = tracker.load_document()
+    entries: List[Dict[str, Any]] = list(doc.get("entries", []))
+
+    by_stage_raw: Dict[str, List[Dict[str, Any]]] = {}
+    by_model_raw: Dict[str, List[Dict[str, Any]]] = {}
+    for item in entries:
+        by_stage_raw.setdefault(str(item.get("stage", "other")), []).append(item)
+        by_model_raw.setdefault(str(item.get("model", "unknown")), []).append(item)
+
+    overall = _aggregate_bucket(entries)
+    return {
+        "usage_file": str(usage_path),
+        "usage_file_exists": status.usage_file_exists,
+        "currency": "USD",
+        "budget_limit_usd": status.budget_limit_usd,
+        "total_cost_usd": status.total_cost_usd,
+        "remaining_usd": status.remaining_usd,
+        "stopped": status.stopped,
+        "updated_at": status.updated_at,
+        "overall": overall,
+        "by_stage": {k: _aggregate_bucket(v) for k, v in sorted(by_stage_raw.items())},
+        "by_model": {k: _aggregate_bucket(v) for k, v in sorted(by_model_raw.items())},
+    }
+
+
+def format_usage_summary(summary: Dict[str, Any]) -> str:
+    """Format a human-readable spend & latency report for terminal display."""
+    ov = summary["overall"]
+    lines = [
+        f"LLM Usage Summary ({summary['usage_file']})",
+        f"  Total Spend : ${summary['total_cost_usd']:.6f} / ${summary['budget_limit_usd']:.2f} USD "
+        f"(Remaining: ${summary['remaining_usd']:.6f} USD, Stopped: {summary['stopped']})",
+        f"  Total Calls : {ov['calls']} (ok={ov['success_calls']}, failed={ov['failed_calls']})",
+        f"  Total Tokens: {ov['total_tokens']} (prompt={ov['prompt_tokens']}, completion={ov['completion_tokens']})",
+        f"  Latency     : p50={ov['latency_p50_ms']} ms, p95={ov['latency_p95_ms']} ms",
+        "",
+        "By Stage:",
+    ]
+    if not summary["by_stage"]:
+        lines.append("  (no calls recorded)")
+    else:
+        for stage, stats in summary["by_stage"].items():
+            lines.append(
+                f"  - {stage:10s}: calls={stats['calls']:3d} (ok={stats['success_calls']:3d}), "
+                f"tokens={stats['total_tokens']:7d}, cost=${stats['cost_usd']:.6f}, "
+                f"p50={stats['latency_p50_ms']}ms, p95={stats['latency_p95_ms']}ms"
+            )
+    lines.append("")
+    lines.append("By Model:")
+    if not summary["by_model"]:
+        lines.append("  (no calls recorded)")
+    else:
+        for model, stats in summary["by_model"].items():
+            lines.append(
+                f"  - {model}: calls={stats['calls']} (ok={stats['success_calls']}), "
+                f"tokens={stats['total_tokens']}, cost=${stats['cost_usd']:.6f}, "
+                f"p50={stats['latency_p50_ms']}ms, p95={stats['latency_p95_ms']}ms"
+            )
+    return "\n".join(lines)
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Inspect local cumulative LLM spend and latency.")
+    parser.add_argument("--summary", action="store_true", help="Print formatted spend & latency summary.")
+    parser.add_argument("--json", action="store_true", dest="as_json", help="Output summary as JSON.")
+    parser.add_argument("--usage-path", type=str, default=str(DEFAULT_USAGE_PATH))
+    args = parser.parse_args(argv)
+
+    summary = summarize_usage(Path(args.usage_path))
+    if args.as_json:
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+    else:
+        print(format_usage_summary(summary))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

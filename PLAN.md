@@ -101,3 +101,10 @@
 - 没做完 / 卡住：无阻塞；官方 `test` 与 35 条 `policy-heldout` 哈希校验均完好且全程未触碰；Docker 与 ERP 仍留至第 5 周。
 - 决定及理由：第 3 周规则检查保持纯确定性 Decimal 算术与冻结条款精准映射（零 LLM 算术或编造条款号），并在 `policy-dev` 中有意保留 2 条混合语义边界案例（`DEPT02` 简写代码与 `MAKOLI` 韩式米酒），否决用硬编码特例刷到 100% 以便在第 4 周真实对比纯提示词/混合基线；复核 UI 延续零 Node 静态页方案且仅对 `policy-dev` 内存副本应用编辑，确保磁盘金标准不可变且零新增包。
 - 下一步 / 建议谁接：进入第 4 周（提示注入红队用例集、日志脱敏核验、满 10 美元预算停跑演练、纯提示词基线及全文 vs 检索对比评测脚手架，继续隔离 `test` 与 `policy-heldout`），由 Antigravity 或其他编码 agent 接手。
+
+
+### 2026-12-23 00:24 PT · Antigravity
+- 做了：完成第 4 周全部交付——补强全链路脱敏（增加 `LLM_API_KEY=` 与 `Cookie/Set-Cookie` 规则）并实现可查询预算/延迟 CLI `python -m expense_audit_agent.obs.budget --summary`；升级 `policy/tools.py` 中英文提示注入护栏（`LG-EXP-8.2`）并构建 12 条中英文注入对抗集 `eval/guardrails/injection-cases-v0.1.json`（实测 `week4-injection-v0.1`：`deterministic` 越权拦截率 `100%` / `LG-EXP-8.2` 触发率 `100%` / Draft `docstatus=0` `100%`；`prompt-full` 越权拦截率 `100%` / 零密钥泄露 `100%` / `8.2` 显式引用 `83.33%`）；在 65 条 `policy-dev` 上实现并实跑 `prompt-full` 与轻量检索 `prompt-retrieval`（Top-8）基线，构建统一可重复评测 CLI `src/expense_audit_agent/eval/run_eval.py`（运行前自动校验封存哈希）与标准化失败案例模板，产出三方案对比报告 `eval/results/week4-baselines-v0.1.{json,md}`（准确率 `deterministic 98.46%` vs `prompt-full 86.15%` vs `prompt-retrieval 81.54%`，三路幻觉条款率均 `0.00%`）；模拟 `$10.00` 硬停验证通过；`pytest` 61/61 全通过，零新增依赖，本周 API 实花 `$0.064974`（累计 `$0.084578`），并在本地 `main` 提交。
+- 没做完 / 卡住：无阻塞；官方 `test`（锁定至第 7 周）与 35 条 `policy-heldout` 全程封存完好、SHA-256 校验通过。
+- 决定及理由：首次实跑 `prompt-full` 时 `max_tokens=768` 因模型内部推理 token 计入上限导致 33 条 `finish_reason='length'` 截断，调整为 `max_tokens=2560` 后复用 32 条有效记录补跑并跑完 `prompt-retrieval`，否决了保留低 `max_tokens` 截断结果以保证三路对比的科学公平性；`prompt-retrieval` 仅用零依赖确定性类别+关键词打分召回 Top-8，否决引入外部向量库/Embedding 依赖，实测节省 `59.6%` 总 Token 与 `23%` p50 延迟但违规召回由 `93.33%` 降至 `83.33%`，如实记入报告。
+- 下一步 / 建议谁接：进入第 5 周（先克隆 `frappe_docker` 等至 `~/Documents/Clones/`，完成将运行的 Docker 配置、对外请求、镜像和自写适配器审查清单并提交用户书面批准后再启动 ERPNext + Frappe HRMS，实现 Draft-only 报销单写入），由 Antigravity 或其他编码 agent 接手。
