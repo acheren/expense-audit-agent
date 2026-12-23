@@ -81,6 +81,7 @@
     "business_purpose": "事由说明",
     "pre_approval_code": "预批 / 逾期豁免码",
     "claim_notes": "补充备注",
+    "attendees_prefix": "参会人数=",
     "line_items_heading": "票据明细行",
     "item_name": "品名",
     "item_qty": "数量",
@@ -92,6 +93,7 @@
     "obs_latency": "延迟",
     "obs_tokens": "Token 数",
     "obs_cost": "费用（美元）",
+    "obs_deterministic_cost": "费用：$0.00（确定性规则）",
     "image_alt": "小票原图",
     "extract_error_prefix": "操作失败："
   },
@@ -142,7 +144,9 @@
     "audit_actor": "操作者",
     "audit_event": "动作 / 事件",
     "audit_decision": "判定结果",
-    "audit_reason": "理由、条款与 ERP 单号"
+    "audit_reason": "理由、条款与 ERP 单号",
+    "audit_erp_new": "新建",
+    "audit_erp_dedup": "防重复用"
   },
   "footer": {
     "disclaimer": "本作品仅用于个人作品集展示。公司、员工、合成报销单与 policy-v0.1 制度全部为虚构，不含任何真实公司或个人数据。",

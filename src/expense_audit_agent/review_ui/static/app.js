@@ -405,6 +405,9 @@
           .join(", ");
         let detailTxt = (ev.reason ? ev.reason : "—") + (clauses ? " [" + clauses + "]" : "");
         if (ev.erp_doc_name) {
+          const erpStateLabel = ev.erp_deduplicated
+            ? t("policy_ui.audit_erp_dedup", "dedup")
+            : t("policy_ui.audit_erp_new", "new");
           detailTxt +=
             " · ERP=" +
             ev.erp_doc_name +
@@ -412,7 +415,8 @@
             ev.erp_draft_docstatus +
             ", mode=" +
             (ev.erp_mode || "erpnext") +
-            (ev.erp_deduplicated ? ", dedup" : ", new") +
+            ", " +
+            erpStateLabel +
             ")";
         }
         appendCell(tr, detailTxt, false);
@@ -464,9 +468,10 @@
       ["review.subtotal", r.subtotal, r.subtotal_raw],
       ["review.tax", r.tax, r.tax_raw],
       ["review.total", r.total + (amts.receipt_total_sgd ? " (SGD " + amts.receipt_total_sgd + ")" : ""), r.total_raw],
-      ["review.claimed_amount", c.claimed_amount + " " + (c.claimed_currency || "") + (amts.claimed_amount_sgd ? " (SGD " + amts.claimed_amount_sgd + ")" : ""), "attendees=" + (c.attendee_count || 1)],
+      ["review.claimed_amount", c.claimed_amount + " " + (c.claimed_currency || "") + (amts.claimed_amount_sgd ? " (SGD " + amts.claimed_amount_sgd + ")" : ""), t("review.attendees_prefix", "attendees=") + (c.attendee_count || 1)],
       ["review.pre_approval_code", c.pre_approval_code || c.late_waiver_code || "—", c.client_organization || "—"],
-      ["review.business_purpose", c.business_purpose, c.notes || "—"],
+      ["review.business_purpose", c.business_purpose, detail.scenario_tag || "—"],
+      ["review.claim_notes", c.notes || "—", "—"],
     ];
 
     const fieldsTbody = document.getElementById("fields-tbody");
@@ -487,7 +492,7 @@
       "claim_id: " + detail.case_id,
       "cord_id: " + detail.cord_sample_id,
       "policy: " + (a.policy_version || "policy-v0.1"),
-      "cost: $0.00 (deterministic)",
+      t("review.obs_deterministic_cost", "cost: $0.00 (deterministic)"),
     ].forEach(function (txt) {
       const span = document.createElement("span");
       span.className = "obs-chip mono";
@@ -699,7 +704,9 @@
     const ev = data.last_audit_event || {};
     const erpRes = data.erp_draft_result || null;
     const erpSuffix = erpRes
-      ? " · ERP Draft " + erpRes.erp_doc_name + (erpRes.deduplicated ? " (dedup)" : "")
+      ? " · ERP Draft " +
+        erpRes.erp_doc_name +
+        (erpRes.deduplicated ? " (" + t("policy_ui.audit_erp_dedup", "dedup") + ")" : "")
       : "";
     setSuccess(
       t("policy_ui.action_saved_prefix", "Saved: ") +

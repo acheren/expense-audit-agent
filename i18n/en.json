@@ -81,6 +81,7 @@
     "business_purpose": "Business Purpose",
     "pre_approval_code": "Pre-Approval / Waiver",
     "claim_notes": "Claim Notes",
+    "attendees_prefix": "attendees=",
     "line_items_heading": "Receipt Line Items",
     "item_name": "Item",
     "item_qty": "Qty",
@@ -92,6 +93,7 @@
     "obs_latency": "Latency",
     "obs_tokens": "Tokens",
     "obs_cost": "Cost (USD)",
+    "obs_deterministic_cost": "cost: $0.00 (deterministic)",
     "image_alt": "Original receipt image",
     "extract_error_prefix": "Action failed: "
   },
@@ -142,7 +144,9 @@
     "audit_actor": "Actor",
     "audit_event": "Action / Event",
     "audit_decision": "Decision",
-    "audit_reason": "Reason, Clauses & ERP Draft"
+    "audit_reason": "Reason, Clauses & ERP Draft",
+    "audit_erp_new": "new",
+    "audit_erp_dedup": "dedup"
   },
   "footer": {
     "disclaimer": "Portfolio project only. Company, employees, synthetic claims, and policy-v0.1 are 100% fictional. No real company or personal data is used.",

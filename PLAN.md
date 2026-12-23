@@ -115,3 +115,10 @@
 - 没做完 / 卡住：无阻塞；官方 `test` 与 35 条 `policy-heldout` 保持 `0444` 只读与原 SHA-256 完好未触碰。
 - 决定及理由：保持纯 Python 3.12 标准库实现 HTTP REST 适配器与契约测试，否决引入第三方 Frappe/HTTP SDK 以维持零新增依赖；容器内初始化采用单行 base64 `exec(..., {})` 传入 `bench console`，否决多行直接管道输入（避免 IPython 自动缩进与推导式作用域异常）；Review UI 在用户未配置或 ERPNext 离线时不静默伪造实时写入，而是返回 HTTP 503 并提示显式切换 `Stub` 离线演示模式；注：实际复核服务路径为 `src/expense_audit_agent/review_ui/server.py`（非 `review/server.py`）。
 - 下一步 / 建议谁接：进入第 6 周（互链且对等的 `README.md` 与 `README.zh-CN.md`、上线与启动排障手册、中英使用说明、访谈纪要、ROI 模板、通核 i18n 与评测报告初稿），由 Antigravity 或其他编码 agent 接手。
+
+
+### 2026-12-23 01:29 PT · Antigravity
+- 做了：完成第 6 周全部双语旗舰与深度工程文档交付——新建互链双语 `README.md` 与 `README.zh-CN.md`（含 Mermaid 架构图、基于 `eval/results/` 实测数据的 4 组汇总表、零 Docker 离线 Stub 与本地真实 ERPNext 双启动路径及仓库地图）；新建 4 组中英成对深度文档 `docs/architecture.{md,zh-CN.md}`、`docs/threat-model.{md,zh-CN.md}`、`docs/failure-cases.{md,zh-CN.md}` 与 `docs/demo-runbook.{md,zh-CN.md}`；通核前后端 i18n 并修复 `app.js` 4 处细节硬编码英文（补全双语键、启用闲置键 `review.claim_notes`、补全类别下拉项）；新增自动化质检测试 `tests/test_week6_docs_and_i18n.py`（键位/占位符/零孤立键/零死链/零本机路径与密钥扫描）；全量 `pytest` 72/72 离线通过，零新增依赖，本周 API 花费 `$0.00`（累计 `$0.084578`），并在本地 `main` 提交。
+- 没做完 / 卡住：无阻塞；官方 CORD v2 `test`（100 张）与 35 条 `policy-heldout` 保持 `0444` 只读与原 SHA-256 完好未触碰。
+- 决定及理由：所有文档指标严格取自 `eval/results/` 已落盘实测报告并坦诚复盘 `dev-v0.2` 明细行 F1、`CLM-PDEV-017` / `CLM-PDEV-054`、`max_tokens` 截断、`prompt-retrieval` 召回下降与 2/12 注入漏引，否决任何美化或提前解封 `test`；`test_week6_docs_and_i18n.py` 同时校验前端 `data-i18n`/`t()` 引用与零未使用孤立键，确保后续迭代不出现漏翻或死链。
+- 下一步 / 建议谁接：进入第 7 周收口（待用户书面同意后，用最终评估模型/配置对封存的官方 `test` 与 35 条 `policy-heldout` 执行单次最终评测、产出终版评测与费用报告，并按 `docs/demo-runbook.{md,zh-CN.md}` 完成 2 分钟双语演示录屏与全仓终审），由 Antigravity 或其他编码 agent 接手。
