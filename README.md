@@ -149,7 +149,6 @@ PYTHONPATH=src .venv/bin/python -m expense_audit_agent.eval.run_eval --mode dete
 ```text
 expense-audit-agent/
 ├── README.md / README.zh-CN.md        # Bilingual project overview (this file)
-├── AGENTS.md / PLAN.md                # Collaboration rules & append-only weekly handoff log
 ├── .env.example                       # Sanitized LLM_* template (no secrets)
 ├── policy/                            # Frozen fictional policy-v0.1 (30 clauses) & 12 fictional employees
 ├── i18n/                              # Strict-parity bilingual UI catalogs (en.json, zh-CN.json)

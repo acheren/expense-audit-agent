@@ -44,3 +44,10 @@ build/
 # large raw recordings; published links belong in docs
 /demo-raw/
 *.mp4
+
+# Local agent collaboration notes
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+PLAN.md
+docs/antigravity-week1-prompt.md

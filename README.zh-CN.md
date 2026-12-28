@@ -148,7 +148,6 @@ PYTHONPATH=src .venv/bin/python -m expense_audit_agent.eval.run_eval --mode dete
 ```text
 expense-audit-agent/
 ├── README.md / README.zh-CN.md        # 中英双语旗舰说明（本文档）
-├── AGENTS.md / PLAN.md                # 协作规则与只追加交接日志
 ├── .env.example                       # 脱敏的 LLM_* 环境变量模板
 ├── policy/                            # 冻结的虚构制度 policy-v0.1（30 条款）与 12 名虚构员工
 ├── i18n/                              # 严格键位对等的双语界面词典（en.json、zh-CN.json）
